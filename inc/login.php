@@ -1,0 +1,190 @@
+<div id="login-overlay" class="overlay"></div>
+
+<div id="login-modal" class="modal">
+    <button class="close-btn" id="close-login">&times;</button>
+
+    <div id="login-container">
+        <form id="login-form" class="login-form">
+            <h2>Log in</h2>
+            <p>Welcome back! Please enter your details.</p>
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" name="login-email" required>
+
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="login-password" required>
+
+            <p><a href="#" id="forgot-password-link">Forgot Password?</a></p>
+            <button type="submit" class="login-submit">Login</button>
+
+            <div id="login-message"></div>
+        </form>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div id="forgot-password-container" style="display: none;">
+        <h2>Forgot Password?</h2>
+        <p>Please enter your email</p>
+        <form id="forgot-password-form" class="login-form">
+            <label for="forgot-email">Email</label>
+            <input type="email" id="forgot-email" name="forgot-email" required>
+
+            <button type="submit" class="forgot-submit">Reset Password</button>
+
+            <p><a href="#" id="back-to-login">Back to Login</a></p>
+
+            <div id="forgot-password-message"></div>
+        </form>
+    </div>
+
+    <!-- Password Reset Form -->
+    <div id="reset-password-container" style="display: none;">
+        <h2>Reset Password</h2>
+        <p>Please enter your new password</p>
+        <form id="reset-password-form" class="login-form">
+            <input type="hidden" id="email" name="email" value="">
+
+            <label for="new-password">New Password</label>
+            <input type="password" id="new-password" name="new-password" required>
+
+            <label for="confirm-password">Confirm Password</label>
+            <input type="password" id="confirm-password" name="confirm-password" required>
+
+            <button type="submit" class="reset-submit">Reset Password</button>
+
+            <div id="reset-password-message"></div>
+        </form>
+    </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div id="logout-modal" class="modal">
+    <button class="close-btn" id="close-logout-modal">&times;</button>
+    <h2>Confirm Logout</h2>
+    <p>Are you sure you want to logout?</p>
+    <div class="modal-actions">
+        <button class="cancel-btn" id="cancel-logout-btn">Cancel</button>
+        <button class="create-btn" id="confirm-logout-btn">Logout</button>
+    </div>
+</div>
+<div id="logout-overlay" class="overlay"></div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const loginForm = document.getElementById("login-form");
+        const forgotPasswordContainer = document.getElementById("forgot-password-container");
+        const resetPasswordContainer = document.getElementById("reset-password-container");
+        const forgotPasswordLink = document.getElementById("forgot-password-link");
+        const backToLogin = document.getElementById("back-to-login");
+
+        document.getElementById('login-form').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(this);
+
+            fetch('login_process.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Redirect based on role
+                        if (data.role === 'admin') {
+                            window.location.href = 'dev.php'; // Redirect admin to dev.php
+                        } else {
+                            window.location.href = 'index.php'; // Redirect guest to index.php
+                        }
+                    } else {
+                        // Display error message
+                        const messageContainer = document.getElementById('login-message');
+                        messageContainer.innerHTML = `<p>${data.message}</p>`;
+                        messageContainer.style.color = 'red';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const messageContainer = document.getElementById('login-message');
+                    messageContainer.innerHTML = '<p>An error occurred. Please try again later.</p>';
+                    messageContainer.style.color = 'red';
+                });
+        });
+
+        // Show Forgot Password Form and Hide Login Form
+        forgotPasswordLink.addEventListener("click", function (event) {
+            event.preventDefault();
+            loginForm.style.display = "none";
+            forgotPasswordContainer.style.display = "block";
+        });
+
+        // Show Login Form and Hide Forgot Password Form
+        backToLogin.addEventListener("click", function (event) {
+            event.preventDefault();
+            forgotPasswordContainer.style.display = "none";
+            loginForm.style.display = "";
+        });
+
+        // Handle Forgot Password Form Submission
+        document.getElementById('forgot-password-form').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(this);
+
+            fetch('../forgotPassword_process.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    const messageContainer = document.getElementById('forgot-password-message');
+                    messageContainer.innerHTML = `<p>${data.message}</p>`;
+
+                    if (data.success) {
+                        messageContainer.style.color = "green";
+
+                        // Set the email in the hidden input field of the reset password form
+                        document.getElementById('email').value = document.getElementById('forgot-email').value;
+
+                        // Switch to Reset Password Form
+                        forgotPasswordContainer.style.display = "none";
+                        resetPasswordContainer.style.display = "block";
+                    } else {
+                        messageContainer.style.color = "red";
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('forgot-password-message').innerHTML = "<p>An error occurred.</p>";
+                });
+        });
+
+        // Handle Reset Password Form Submission
+        document.getElementById('reset-password-form').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(this);
+
+            fetch('../resetPassword_process.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    const messageContainer = document.getElementById('reset-password-message');
+                    messageContainer.innerHTML = `<p>${data.message}</p>`;
+
+                    if (data.success) {
+                        messageContainer.style.color = "green";
+                        setTimeout(() => {
+                            window.location.href = 'index.php'; // Redirect to login page after success
+                        }, 2000);
+                    } else {
+                        messageContainer.style.color = "red";
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('reset-password-message').innerHTML = "<p>An error occurred.</p>";
+                });
+        });
+    });
+</script>

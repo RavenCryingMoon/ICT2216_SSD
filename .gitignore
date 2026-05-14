@@ -1,0 +1,13 @@
+# Ignore Composer dependencies
+/vendor/
+
+# Ignore other files and folders
+/node_modules/
+/.env
+.vscode/launch.json
+.vscode/sftp.json
+.sftp.json
+.launch.json
+.vscode/sftp.json
+connect.php
+.vscode/sftp.json

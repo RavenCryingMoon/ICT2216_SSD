@@ -1,0 +1,444 @@
+/* Global Settings */
+* {
+    box-sizing: border-box;
+}
+
+/* Main content styles */
+.content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.tab-content {
+    display: none;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    background-color: #1f1f1f;
+    padding: 20px;
+    color: #fff;
+    font-weight: bold;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar li {
+    margin-bottom: 10px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 8px 12px;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    margin-top: 30px;
+}
+
+.sidebar a:hover {
+    background-color: #333;
+}
+
+.sidebar a.active {
+    color: black;
+    background-color: #00e68a;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 20px;
+    background-color: #2a2a2a;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-header h1 {
+    font-size: 24px;
+    color: white;
+}
+
+/* Shared button styling */
+.create-btn {
+    background-color: #00ffa8;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.create-btn:hover {
+    background-color: #00e68a;
+}
+
+/* Global action buttons */
+.delete-btn,
+.edit-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 5px;
+    color: #fff;
+}
+
+.delete-btn {
+    background-color: #d42323;
+}
+
+.delete-btn:hover {
+    background-color: #b95656;
+}
+
+.edit-btn {
+    background-color: #444;
+}
+
+.edit-btn:hover {
+    background-color: #666;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: scroll;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-color: #00ffa8 #f1f1f1;
+}
+
+/* WebKit Browsers (Chrome, Safari, Edge) */
+.table-responsive::-webkit-scrollbar {
+    height: 15px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #00ffa8;
+    border-radius: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #00ffa8;
+    border-radius: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #00e68a;
+}
+
+
+.orders-table,
+.users-table {
+    width: auto;
+    min-width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    color: #000;
+    border: none;
+}
+
+.orders-table th,
+.orders-table td,
+.users-table th,
+.users-table td {
+    padding: 12px;
+    border: none;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.orders-table th,
+.users-table th {
+    background-color: #1f1f1f;
+    color: #fff;
+}
+
+/* Products Section */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background-color: white;
+    padding: 16px;
+    text-align: center;
+}
+
+.product-card img {
+    height: 20vh;
+    max-width: 100%;
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+.product-card h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    min-height: 50px;
+}
+
+.price {
+    margin-bottom: 12px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.product-card .edit-btn,
+.product-card .delete-btn {
+    background-color: #444;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.product-card .delete-btn {
+    background-color: #d42323;
+}
+
+.product-card .edit-btn:hover {
+    background-color: #666;
+}
+
+.product-card .delete-btn:hover {
+    background-color: #b95656;
+}
+
+/* Orders & Users Sections */
+.orders-section,
+.users-section {
+    background-color: #2a2a2a;
+    padding: 20px;
+    border-radius: 4px;
+}
+
+.users-section {
+    margin-top: 20px;
+}
+
+.orders-search,
+.users-search {
+    margin-bottom: 20px;
+}
+
+.orders-search input[type="text"],
+.users-search input[type="text"] {
+    padding: 8px;
+    border-radius: 4px;
+    border: none;
+    width: 200px;
+}
+
+.orders-search button,
+.users-search button {
+    margin-left: 10px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    background-color: #00ffa8;
+    cursor: pointer;
+}
+
+.orders-search button:hover,
+.users-search button:hover {
+    background-color: #00e68a;
+}
+
+@media (max-width: 480px) {
+    .users-search {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .users-search input[type="text"] {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .users-search button {
+        width: 100%;
+        margin: 0 0 10px 0;
+    }
+
+    .users-search button:last-child {
+        margin-bottom: 0;
+    }
+}
+
+
+/* Modal Overlay */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 9998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Modal Box */
+.modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70%;
+    max-width: 600px;
+    max-height: 80vh;
+    background-color: #000;
+    color: #fff;
+    z-index: 9999;
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    overflow-y: auto;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal textarea {
+    width: 100%; 
+    height: 200px;
+    max-height: 400px; 
+    font-family: monospace; 
+    font-size: 1rem;
+    padding: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: #1a1a1a;
+    color: #fff;
+    resize: vertical; 
+}
+
+@media screen and (max-width: 600px) {
+    .modal {
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+}
+
+.modal.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.modal label {
+    font-weight: bold;
+}
+
+.modal input, 
+.modal select {
+    padding: 0.5rem;
+    font-size: 1rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+/* File input styling */
+input[type="file"] {
+    width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+    border-radius: 4px;
+    background-color: #333;
+    color: #fff;
+    cursor: pointer;
+}
+
+.form-note {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-top: -0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Current image preview styling */
+.current-image-container {
+    margin-bottom: 15px;
+}
+
+.current-image-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px;
+    padding: 5px;
+    background-color: #f5f5f5;
+    border-radius: 4px;
+}
+
+.current-image-preview img {
+    border: 1px solid #ddd;
+}
+
+.current-image-preview p {
+    margin: 0;
+    font-size: 12px;
+    color: #666;
+    word-break: break-all;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 1768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .main-content {
+        padding: 10px;
+    }
+}
