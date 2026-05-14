@@ -1,0 +1,49 @@
+.orders-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    color: white;
+}
+
+.orders-container h1 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.orders {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.order {
+    background-color: #333;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.order h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.order p {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.order button {
+    background-color: #00ffa8;
+    color: #000;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.order button:hover {
+    background-color: #00d88e;
+}

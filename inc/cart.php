@@ -1,0 +1,78 @@
+<?php
+session_start();
+
+include_once "db.php";
+
+// Get user ID from session if logged in
+$userId = $_SESSION['user_id'] ?? null;
+
+// Retrieve cart items
+$cartItems = retrieveCartDetails($userId);
+
+// Calculate totals
+$subtotal = 0;
+$gst = 0;
+$total = 0;
+
+if (!empty($cartItems)) {
+    foreach ($cartItems as $item) {
+        $subtotal += $item['total_price'];
+    }
+    $gst = $subtotal * 0.10;
+    $total = $subtotal + $gst;
+}
+?>
+
+<!-- Cart Overlay -->
+<div id="cart-overlay" class="cart-overlay"></div>
+
+<!-- Cart Sidebar -->
+<div id="cart-sidebar" class="cart-sidebar">
+    <div class="cart-header">
+        <h2>Shopping Cart</h2>
+        <button class="close-btn" id="close-cart">&times;</button>
+    </div>
+
+    <div class="cart-body">
+        <!-- Left: Product Section -->
+        <div class="cart-products">
+            <?php if (empty($cartItems)): ?>
+                <p class="empty-cart-message">Your cart is empty</p>
+            <?php else: ?>
+                <?php foreach ($cartItems as $item): ?>
+                    <div class="cart-item" data-product-id="<?php echo $item['product_id']?>">
+                        <img src="<?php echo htmlspecialchars($item['image_url']); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>">
+                        <div class="item-info">
+                            <h4><?php echo htmlspecialchars($item['product_name']); ?></h4>
+                            <p>$<?php echo number_format($item['product_price'], 2); ?></p>
+                            <div class="quantity-controls">
+                                <button class="quantity-btn decrease-btn" data-product-id="<?php echo $item['product_id']?>">−</button>
+                                <span><?php echo $item['quantity']; ?></span>
+                                <button class="quantity-btn increase-btn" data-product-id="<?php echo $item['product_id']?>">+</button>
+                                <button class="remove-item" data-product-id="<?php echo $item['product_id'] ?? 0; ?>">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <!-- Right: Price Summary, if empty cart, button disabled -->
+        <div class="cart-summary">
+            <div class="summary-item">
+                <span>Subtotal:</span>
+                <span>$<?php echo number_format($subtotal, 2); ?></span>
+            </div>
+            <div class="summary-item">
+                <span>GST (10%):</span>
+                <span>$<?php echo number_format($gst, 2); ?></span>
+            </div>
+            <div class="summary-item summary-total">
+                <span>Total:</span>
+                <span>$<?php echo number_format($total, 2); ?></span>
+            </div>
+            <button id="checkout-btn" class="checkout-btn" <?php echo empty($cartItems) ? 'disabled' : ''; ?>>Checkout</button> 
+            <button id="continue-shopping" class="continue-shopping-btn">Continue Shopping</button>
+        </div>
+    </div>
+</div>

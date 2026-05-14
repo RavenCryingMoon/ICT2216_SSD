@@ -1,0 +1,216 @@
+.checkout-container {
+    display: flex;
+    max-width: 1000px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Left: Checkout Form */
+.checkout-form {
+    width: 60%;
+    padding-right: 20px;
+}
+
+.card {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    padding: 20px;
+    transition: max-height 0.3s ease;
+    background: #ffffff;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.card-body {
+    display: block;
+}
+
+.card.collapsed .card-body {
+    display: none;
+}
+
+.step {
+    margin-bottom: 30px;
+}
+
+.step h2 {
+    font-size: 22px;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.step p {
+    font-size: 14px;
+    color: #666;
+}
+
+.input-row {
+    display: flex;
+    gap: 10px;
+}
+
+.input-row div {
+    flex: 1;
+}
+
+label {
+    font-weight: 500;
+    display: block;
+    margin-top: 10px;
+    color: #555;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-top: 5px;
+    transition: border-color 0.3s ease;
+}
+
+input:focus, select:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+.continue-btn {
+    width: 100%;
+    padding: 12px;
+    background: #007bff;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background-color 0.3s ease;
+}
+
+.continue-btn:hover {
+    background: #0056b3;
+}
+
+/* Right: Order Summary */
+.order-summary {
+    width: 40%;
+    background: #f9f9f9;
+    padding: 20px;
+    border-left: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.order-summary h3 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.cart-item img {
+    width: 60px;
+    height: 60px;
+    margin-right: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+}
+
+.product-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.price-summary {
+    font-size: 14px;
+    color: #555;
+}
+
+.price-summary p {
+    display: flex;
+    justify-content: space-between;
+    margin: 5px 0;
+}
+
+.total {
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+}
+
+.place-order-btn {
+    width: 100%;
+    padding: 12px;
+    background: grey;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: not-allowed;
+    margin-top: 15px;
+}
+
+.checkout-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.checkout-form {
+    flex: 1;
+    margin-right: 20px;
+}
+
+.order-summary {
+    width: 300px;
+}
+
+/* Autocomplete styles */
+.autocomplete {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.autocomplete-items {
+    position: absolute;
+    border: 1px solid #ddd;
+    border-bottom: none;
+    border-top: none;
+    z-index: 99;
+    top: 100%;
+    left: 0;
+    right: 0;
+}
+
+.autocomplete-items div {
+    padding: 10px;
+    cursor: pointer;
+    background-color: #fff;
+    border-bottom: 1px solid #ddd;
+}
+
+.autocomplete-items div:hover {
+    background-color: #e9e9e9;
+}
+
+.autocomplete-active {
+    background-color: #007bff !important;
+    color: #ffffff;
+}

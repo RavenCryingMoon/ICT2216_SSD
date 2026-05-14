@@ -1,0 +1,148 @@
+/* Page Wrapper */
+.content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    color: white;
+}
+
+.phone-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.phone-image-section {
+    flex: 1 1 40%;
+    min-width: 300px;
+}
+
+.main-phone-image {
+    width: 100%;
+    height: auto;
+    margin-bottom: 1rem;
+    background-color: #333;
+}
+
+.phone-thumbnails {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.phone-thumbnails img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    cursor: pointer;
+    background-color: #333;
+}
+
+.phone-details-section {
+    flex: 1 1 50%;
+    min-width: 300px;
+    background-color: #2a2a2a;
+    padding: 1.5rem;
+}
+
+.phone-details-section h1 {
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+}
+
+.phone-price {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.price {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #00ffa8;
+}
+
+.color-selection,
+.capacity-selection {
+    margin-bottom: 1rem;
+}
+
+.color-selection label,
+.capacity-selection label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.color-options,
+.capacity-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.color-options button,
+.capacity-options button {
+    background-color: #444;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.color-options button.active,
+.capacity-options button.active {
+    background-color: #00ffa8;
+    color: #000;
+    font-weight: bold;
+}
+
+.phone-actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.add-to-cart-btn,
+.buy-now-btn {
+    flex: 1;
+    padding: 0.75rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.add-to-cart-btn {
+    background-color: #333;
+    color: #fff;
+}
+
+.add-to-cart-btn:hover {
+    background-color: #555;
+}
+
+.buy-now-btn {
+    background-color: #00ffa8;
+    color: #000;
+}
+
+.buy-now-btn:hover {
+    background-color: #00d88e;
+}
+
+.phone-specification h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+.phone-specification ul {
+    list-style: disc;
+    margin-left: 1.5rem;
+    color: #ccc;
+}
+
+.phone-specification li {
+    margin-bottom: 0.5rem;
+}

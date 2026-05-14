@@ -1,0 +1,214 @@
+.content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 220px;
+    background-color: #1f1f1f;
+    padding: 20px;
+    color: #fff;
+    font-weight: bold;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar li {
+    margin-bottom: 10px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 8px 12px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+    margin-top: 30px;
+}
+
+.sidebar a:hover {
+    background-color: #333;
+}
+
+.main-content {
+    flex: 1;
+    padding: 20px;
+    background-color: #2a2a2a;
+}
+
+/* Shared header styling */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-header h1 {
+    font-size: 24px;
+    color: white;
+}
+
+/* Shared button styling */
+.create-btn {
+    background-color: #00ffa8;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.create-btn:hover {
+    background-color: #00e68a;
+}
+
+/* Products section styles */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background-color: white;
+    padding: 16px;
+    text-align: center;
+}
+
+.product-card img {
+    max-width: 100%;
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+.product-card h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.price {
+    margin-bottom: 12px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.product-card .edit-btn,
+.product-card .delete-btn {
+    background-color: #444;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.product-card .edit-btn:hover {
+    background-color: #666;
+}
+
+.product-card .delete-btn:hover {
+    background-color: #b33;
+}
+
+/* Global styling for action buttons */
+.view-btn,
+.edit-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 5px;
+    color: #fff;
+}
+
+.view-btn {
+    background-color: #007bff;
+}
+
+.view-btn:hover {
+    background-color: #0056b3;
+}
+
+.edit-btn {
+    background-color: #444;
+}
+
+.edit-btn:hover {
+    background-color: #666;
+}
+
+/* Orders & Users section styles */
+.orders-section,
+.users-section {
+    background-color: #2a2a2a;
+    padding: 20px;
+    border-radius: 4px;
+}
+
+.users-section {
+    margin-top: 20px;
+}
+
+.orders-search,
+.users-search {
+    margin-bottom: 20px;
+}
+
+.orders-search input[type="text"],
+.users-search input[type="text"] {
+    padding: 8px;
+    border-radius: 4px;
+    border: none;
+    width: 200px;
+}
+
+.orders-search button,
+.users-search button {
+    margin-left: 10px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    background-color: #00ffa8;
+    cursor: pointer;
+}
+
+.orders-search button:hover,
+.users-search button:hover {
+    background-color: #00e68a;
+}
+
+.orders-table,
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    color: #000;
+    border: none;
+}
+
+.orders-table th,
+.orders-table td,
+.users-table th,
+.users-table td {
+    padding: 12px;
+    border: none;
+    text-align: left;
+}
+
+.orders-table th,
+.users-table th {
+    background-color: #1f1f1f;
+    color: #fff;
+}
