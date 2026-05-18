@@ -2,22 +2,31 @@
 .animated-bg {
     position: relative;
     width: 100%;
-    height: 30vh;
+    height: 35vh;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAIAAACRXR/mAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAABnSURBVHja7M5RDYAwDEXRDgmvEocnlrQS2SwUFST9uEfBGWs9c97nbGtDcquqiKhOImLs/UpuzVzWEi1atGjRokWLFi1atGjRokWLFi1atGjRokWLFi1af7Ukz8xWp8z8AAAA//8DAJ4LoEAAlL1nAAAAAElFTkSuQmCC") repeat 0 0;
-
-    -webkit-animation: bg-scrolling-reverse 0.92s infinite linear;
-    -moz-animation: bg-scrolling-reverse 0.92s infinite linear;
-    -o-animation: bg-scrolling-reverse 0.92s infinite linear;
-    animation: bg-scrolling-reverse 0.92s infinite linear;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(46, 230, 214, 0.25), transparent 55%),
+        radial-gradient(circle at 80% 10%, rgba(246, 178, 74, 0.25), transparent 55%),
+        #0b0f14;
 }
 
 .animated-bg .logo {
-    width: 400px;
-    height: auto;
+    font-family: "Unbounded", sans-serif;
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    letter-spacing: 0.3rem;
+    color: #f6f5ef;
+}
+
+.animated-bg .logo-sub {
+    color: #c7cbd3;
+    letter-spacing: 0.2rem;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    margin-top: 0.6rem;
 }
 
 @-webkit-keyframes bg-scrolling-reverse {
@@ -45,15 +54,9 @@
 }
 
 .content {
-    text-align: center;
-    padding: 100px 20rem;
-}
-
-@media screen and (max-width: 1500px) {
-    .content {
-        text-align: left;
-        padding: 100px 5rem;
-    }
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 4rem 2rem 5rem;
 }
 
 /* Our Story Section */
@@ -70,8 +73,8 @@
 .about-contact h2 {
     font-size: 2rem;
     margin-bottom: 1rem;
-    color: #fff;
-    border-bottom: 2px solid #00ffa8;
+    color: #f6f5ef;
+    border-bottom: 2px solid #2ee6d6;
     display: inline-block;
     padding-bottom: 0.25rem;
 }
@@ -81,7 +84,7 @@
 .about-contact p {
     font-size: 1rem;
     line-height: 1.6;
-    color: #ccc;
+    color: #c7cbd3;
 }
 
 /* Our Values Section */
@@ -93,7 +96,7 @@
 .about-values li {
     font-size: 1rem;
     margin-bottom: 0.5rem;
-    color: #ccc;
+    color: #c7cbd3;
 }
 
 /* Contact Section */
@@ -101,11 +104,11 @@
     font-style: normal;
     line-height: 1.6;
     margin-bottom: 1rem;
-    color: #ccc;
+    color: #c7cbd3;
 }
 
 .about-contact a {
-    color: #00ffa8;
+    color: #2ee6d6;
     text-decoration: none;
 }
 

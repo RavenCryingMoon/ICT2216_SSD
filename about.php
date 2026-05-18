@@ -14,38 +14,42 @@
         <?php include "inc/register.php"; ?>
         <?php include "inc/login.php"; ?>
         <div class="animated-bg">
-            <img src="images/Linkify_brand_black.png" alt="Linkify_brand_black" class="logo">
+            <div class="logo">PRISM</div>
+            <p class="logo-sub">Secure. Social. Smart.</p>
         </div>
 
         <div class="content">
             <!-- Our Story Section -->
             <section class="about-story">
                 <h2>Our Story</h2>
-                <p>Your ultimate destination for innovative smartphones, where state-of-the-art technology meets sleek,
-                    modern design. Elevate your mobile experience and embrace the future of connectivity with Linkify.
+                <p>
+                    PRISM started with a simple idea: buying a phone should feel as informed and collaborative as the
+                    tech community itself. We built a mobile first marketplace that blends shopping, public discussions,
+                    and device comparisons in one place.
                 </p>
-                <p>At Linkify, we believe that every smartphone is more than just a device, it’s a gateway to the
-                    future.
-                    Combining cutting edge technology with modern aesthetics, we strive to provide you with the best
-                    mobile
-                    experience on the market.</p>
+                <p>
+                    Instead of bouncing between storefronts, forums, and spec sheets, PRISM unifies the experience with
+                    a secure account system, real reviews, and personalized recommendations.
+                </p>
             </section>
 
             <!-- Our Mission Section -->
             <section class="about-mission">
                 <h2>Our Mission</h2>
-                <p>Our mission is to revolutionize the way you connect. We are committed to innovation, quality, and
-                    exceptional service, ensuring that every phone we offer not only meets but exceeds your
-                    expectations.</p>
+                <p>
+                    Make mobile technology decisions safer and smarter by pairing commerce with community knowledge,
+                    trusted comparisons, and lifestyle based device matching.
+                </p>
             </section>
 
             <!-- Our Values Section -->
             <section class="about-values">
                 <h2>Our Values</h2>
                 <ul>
-                    <li><strong>Innovation:</strong> Pushing boundaries to deliver the latest mobile technology.</li>
-                    <li><strong>Design:</strong> Merging functionality with sleek, modern design.</li>
-                    <li><strong>Quality:</strong> Every product is rigorously tested to ensure top performance.</li>
+                    <li><strong>Security by Design:</strong> Custom authentication and data protection at every layer.</li>
+                    <li><strong>Transparency:</strong> Clear specs, honest reviews, and open discussions.</li>
+                    <li><strong>Community:</strong> Public forums where every shopper can learn and contribute.</li>
+                    <li><strong>Utility:</strong> Recommendations that fit real lifestyles, not just marketing claims.</li>
                 </ul>
             </section>
 
@@ -57,7 +61,7 @@
                     11 New Punggol Rd<br>
                     Singapore 828616
                 </address>
-                <p>Email: <a href="mailto:info@linkify.com">info@linkify.com</a></p>
+                <p>Email: <a href="mailto:hello@prism.tech">hello@prism.tech</a></p>
             </section>
 
         </div>

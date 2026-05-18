@@ -52,7 +52,7 @@
 }
 
 .buy-now-btn {
-    background-color: #00ffa8;
+    background-color: #2ee6d6;
     color: #000;
     border: none;
     padding: 0.5rem 1rem;
@@ -64,5 +64,5 @@
 }
 
 .buy-now-btn:hover {
-    background-color: #00d88e;
+    background-color: #21c6b8;
 }

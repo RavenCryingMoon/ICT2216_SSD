@@ -14,23 +14,13 @@ if (!isset($_POST['forgot-email']) || empty($_POST['forgot-email'])) {
 
 $email = sanitize_input($_POST['forgot-email']);
 
-// Database connection logic
-$config = parse_ini_file('/var/www/private/db-config.ini');
-if (!$config) {
-    echo json_encode(["success" => false, "message" => "Failed to read database config file."]);
-    exit;
-}
-
-$conn = new mysqli(
-    $config['servername'],
-    $config['username'],
-    $config['password'],
-    $config['dbname']
-);
-
-// Check connection
-if ($conn->connect_error) {
-    echo json_encode(["success" => false, "message" => "Connection failed: " . $conn->connect_error]);
+// Database connection via singleton
+try {
+    require_once __DIR__ . '/db.php';
+    $db = Database::getInstance();
+    $conn = $db->getConnection();
+} catch (Exception $e) {
+    echo json_encode(["success" => false, "message" => "Database connection failed."]);
     exit;
 }
 

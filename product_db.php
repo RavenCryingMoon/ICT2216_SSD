@@ -1,19 +1,17 @@
 <?php
-$config = parse_ini_file('/var/www/private/db-config.ini');
+/**
+ * product_db.php - Provides a global $conn variable for legacy procedural code.
+ * Uses the Database singleton so there is only ONE connection pool.
+ * 
+ * Include this file in pages that use the global $conn variable directly
+ * (brands.php, compare.php, phone.php, inc/nav.php, add_to_cart.php)
+ */
 
-if (!$config) {
-    die("Failed to read database config file.");
+require_once __DIR__ . '/db.php';
+
+try {
+    $db = Database::getInstance();
+    $conn = $db->getConnection();
+} catch (Exception $e) {
+    die("Database connection error: " . $e->getMessage());
 }
-
-$conn = new mysqli(
-    $config['servername'],
-    $config['username'],
-    $config['password'],
-    $config['dbname']
-);
-
-// Check connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
-?>

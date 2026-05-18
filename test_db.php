@@ -1,26 +1,20 @@
 <?php
-$config = parse_ini_file('/var/www/private/db-config.ini');
-$conn = new mysqli(
-    $config['servername'],
-    $config['username'],
-    $config['password'],
-    $config['dbname'],
-    intval($config['port'])
-);
+ini_set("display_errors", 1);
+ini_set("display_startup_errors", 1);
+error_reporting(E_ALL);
 
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
+// Simulate POST data exactly as the register form sends it
+$_POST["register-fname"] = "John";
+$_POST["register-lname"] = "Doe";
+$_POST["register-email"] = "johndoe_test@example.com";
+$_POST["register-password"] = "Test1234";
+$_POST["confirm-register-password"] = "Test1234";
 
-// Query to get the current database name
-$result = $conn->query("SELECT DATABASE() AS db_name");
+// Capture all output (including warnings) from process_register
+ob_start();
+include "process_register.php";
+$output = ob_get_clean();
 
-if ($result) {
-    $row = $result->fetch_assoc();
-    echo "Connected successfully to database: " . $row['db_name'];
-} else {
-    echo "Error retrieving database name: " . $conn->error;
-}
-
-$conn->close();
+echo "=== process_register.php output ===\n";
+echo $output . "\n";
 ?>

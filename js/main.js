@@ -50,7 +50,7 @@ if (cartOverlay) {
 
 if (checkoutBtn) {
     checkoutBtn.addEventListener('click', () => {
-        window.location.href = 'https://linkify.zapto.org//checkout.php';
+        window.location.href = 'checkout.php';
     });
 }
 
@@ -326,7 +326,7 @@ function updateCartUI() {
             if (checkoutBtn) {
                 checkoutBtn.addEventListener('click', (e) => {
                     e.preventDefault();
-                    window.location.href = 'https://linkify.zapto.org//checkout.php';
+                    window.location.href = 'checkout.php';
                 });
             }
 

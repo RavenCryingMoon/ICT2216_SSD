@@ -1,8 +1,9 @@
 <?php
-// session_start();
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
+
+require_once __DIR__ . '/config.php';
 
 class Database {
     private static $instance = null;
@@ -10,24 +11,20 @@ class Database {
 
     // Private constructor to prevent multiple instances
     private function __construct() {
-        $config = parse_ini_file('/var/www/private/db-config.ini');
-        
-        if (!$config) {
-            die("Failed to read database config file.");
-        }
-
-        // Create a connection only if it doesn't already exist
         $this->conn = new mysqli(
-            $config['servername'],
-            $config['username'],
-            $config['password'],
-            $config['dbname'],
-            // intval($config['port'])
+            DB_HOST,
+            DB_USER,
+            DB_PASS,
+            DB_NAME,
+            intval(DB_PORT)
         );
 
         if ($this->conn->connect_error) {
             die("Connection failed: " . $this->conn->connect_error);
         }
+
+        // Set charset to UTF-8
+        $this->conn->set_charset("utf8mb4");
     }
 
     // Prevent cloning the instance
@@ -48,7 +45,8 @@ class Database {
 
     // Close the connection
     public function closeConnection() {
-        $this->conn->close();
+        if ($this->conn) {
+            $this->conn->close();
+        }
     }
 }
-?>
