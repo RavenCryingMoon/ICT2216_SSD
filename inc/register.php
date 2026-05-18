@@ -6,7 +6,7 @@
     <h2>Sign Up</h2>
     <p>Please fill in your details to create an account.</p>
 
-    <form action="../process_register.php" method="POST" class="register-form" id="register-form">
+    <form action="process_register.php" method="POST" class="register-form" id="register-form">
         <label for="register-fname">First Name</label>
         <input type="text" id="register-fname" name="register-fname" required>
 
@@ -38,7 +38,7 @@ document.getElementById('register-form').addEventListener('submit', function(eve
     const email = document.getElementById('register-email').value;
     const password = document.getElementById('register-password').value;
     const confirmPassword = document.getElementById('confirm-register-password').value;
-    
+
     try {
         // Name validation
         if (!/^[a-zA-Z\s]{1,50}$/.test(fname)) {
@@ -47,12 +47,12 @@ document.getElementById('register-form').addEventListener('submit', function(eve
         if (!/^[a-zA-Z\s]{1,50}$/.test(lname)) {
             throw new Error('Last name must contain only letters and spaces, max 50 characters');
         }
-        
+
         // Email validation
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             throw new Error('Invalid email format');
         }
-        
+
         // Password validation
         if (password.length < 8) {
             throw new Error('Password must be at least 8 characters long');
@@ -60,7 +60,7 @@ document.getElementById('register-form').addEventListener('submit', function(eve
         if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
             throw new Error('Password must contain at least one uppercase letter, one lowercase letter, and one number');
         }
-        
+
         // Password confirmation
         if (password !== confirmPassword) {
             throw new Error('Passwords do not match');
@@ -68,7 +68,7 @@ document.getElementById('register-form').addEventListener('submit', function(eve
 
         const formData = new FormData(this); // Get form data
 
-        fetch('../process_register.php', {
+        fetch('process_register.php', {
             method: 'POST',
             body: formData
         })
@@ -82,17 +82,37 @@ document.getElementById('register-form').addEventListener('submit', function(eve
             const errorContainer = document.getElementById('register-errors');
 
             if (data.success) {
-                // Display success message
-                errorContainer.innerHTML = `<p class='success_msg'>${data.message}</p>`;
+                // Display interim success message
+                errorContainer.innerHTML = `<p class='success_msg'>Registration successful! Logging you in...</p>`;
 
-                // Hide the registration modal and overlay after 2 seconds
-                setTimeout(() => {
+                // Automatically log the user in with the same credentials
+                const loginData = new FormData();
+                loginData.append('login-email', email);
+                loginData.append('login-password', password);
+
+                fetch('login_process.php', {
+                    method: 'POST',
+                    body: loginData
+                })
+                .then(response => response.text())
+                .then(text => JSON.parse(text))
+                .then(loginResult => {
+                    if (loginResult.success === true) {
+                        // Login succeeded — redirect to index
+                        window.location.href = 'index.php';
+                    } else {
+                        // Login failed — fall back to showing the login modal
+                        document.getElementById('register-modal').style.display = 'none';
+                        document.getElementById('register-overlay').style.display = 'none';
+                        document.getElementById('login-modal').style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    // Network / parse error — fall back to login modal
                     document.getElementById('register-modal').style.display = 'none';
-                    document.getElementById('register-overlay').style.display = 'none'; // Hide the overlay
-
-                    // Show the login modal
+                    document.getElementById('register-overlay').style.display = 'none';
                     document.getElementById('login-modal').style.display = 'block';
-                }, 2000);
+                });
             } else {
                 // Display error message
                 errorContainer.innerHTML = `<p class='err_msg'>${data.message}</p>`;
@@ -103,7 +123,7 @@ document.getElementById('register-form').addEventListener('submit', function(eve
             document.getElementById('register-errors').innerHTML = "<p class='err_msg'>An error occurred. Please try again.</p>";
         });
     } catch (error) {
-        document.getElementById('register-errors').innerHTML = 
+        document.getElementById('register-errors').innerHTML =
             `<p class='err_msg'>${error.message}</p>`;
         return false;
     }
@@ -116,9 +136,12 @@ document.getElementById('close-register').addEventListener('click', function() {
 });
 
 // Open Register Modal (Ensure it can be reopened)
-document.getElementById('register-btn').addEventListener('click', function() {
-    document.getElementById('register-modal').style.display = 'block';
-    document.getElementById('register-overlay').style.display = 'block'; // Show the overlay
-    document.getElementById('register-errors').innerHTML = ''; // Clear any previous error messages
+document.querySelectorAll('.register-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('register-modal').style.display = 'block';
+        document.getElementById('register-overlay').style.display = 'block';
+        document.getElementById('register-errors').innerHTML = '';
+    });
 });
 </script>

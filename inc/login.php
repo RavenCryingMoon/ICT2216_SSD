@@ -129,7 +129,7 @@
 
             const formData = new FormData(this);
 
-            fetch('../forgotPassword_process.php', {
+            fetch('forgotPassword_process.php', {
                 method: 'POST',
                 body: formData
             })
@@ -163,7 +163,7 @@
 
             const formData = new FormData(this);
 
-            fetch('../resetPassword_process.php', {
+            fetch('resetPassword_process.php', {
                 method: 'POST',
                 body: formData
             })

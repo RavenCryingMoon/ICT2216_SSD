@@ -5,6 +5,13 @@
     color: white;
 }
 
+.compare-intro {
+    text-align: center;
+    color: #c7cbd3;
+    margin: -1rem auto 2rem;
+    max-width: 720px;
+}
+
 h1 {
     text-align: center;
     margin-bottom: 2rem;
@@ -29,7 +36,7 @@ form select {
 
 form button {
     padding: 0.5rem 1rem;
-    background-color: #00ffa8;
+    background-color: #2ee6d6;
     color: #000;
     border: none;
     border-radius: 4px;
@@ -37,7 +44,7 @@ form button {
 }
 
 form button:hover {
-    background-color: #00d88e;
+    background-color: #21c6b8;
 }
 
 .comparison-table {
@@ -64,7 +71,7 @@ form button:hover {
     width: 100%;
     overflow-x: scroll;
     -webkit-overflow-scrolling: touch;
-    scrollbar-color: #00ffa8 #f1f1f1;
+    scrollbar-color: #2ee6d6 #f1f1f1;
 }
 
 /* WebKit Browsers (Chrome, Safari, Edge) */
@@ -73,17 +80,17 @@ form button:hover {
 }
 
 .table-responsive::-webkit-scrollbar-track {
-    background: #00ffa8;
+    background: #2ee6d6;
     border-radius: 8px;
 }
 
 .table-responsive::-webkit-scrollbar-thumb {
-    background: #00ffa8;
+    background: #2ee6d6;
     border-radius: 8px;
 }
 
 .table-responsive::-webkit-scrollbar-thumb:hover {
-    background: #00e68a;
+    background: #21c6b8;
 }
 
 @media (max-width: 885px) {

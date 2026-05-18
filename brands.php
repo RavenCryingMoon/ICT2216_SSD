@@ -1,35 +1,32 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+ini_set("display_errors", 1);
+ini_set("display_startup_errors", 1);
 error_reporting(E_ALL);
 
-include "product_db.php";
+require_once "db.php";
+$conn = Database::getInstance()->getConnection();
 
-// Check database connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
+// Get the selected brand from the query string.
+$selectedBrand = isset($_GET["brand"]) ? trim($_GET["brand"]) : null;
 
-// Get the selected brand from the query string
-$selectedBrand = isset($_GET['brand']) ? mysqli_real_escape_string($conn, $_GET['brand']) : null;
-
-// Fetch distinct brands for the navbar
-$query = "SELECT DISTINCT brand FROM product";
-$result = mysqli_query($conn, $query);
-
-if (!$result) {
-    die("Query failed: " . mysqli_error($conn));
-}
-
-// Fetch products for the selected brand
-$queryProduct = "SELECT * FROM product";
-if ($selectedBrand) {
-    $queryProduct .= " WHERE brand = '$selectedBrand'";
-}
-$resultProduct = mysqli_query($conn, $queryProduct);
-
-if (!$resultProduct) {
-    die("Query failed: " . mysqli_error($conn));
+// Fetch products using a prepared statement to prevent SQL injection.
+if ($selectedBrand !== null && $selectedBrand !== "") {
+    $stmt = $conn->prepare("SELECT * FROM product WHERE brand = ?");
+    if (!$stmt) {
+        die("Prepare failed: " . $conn->error);
+    }
+    $stmt->bind_param("s", $selectedBrand);
+    $stmt->execute();
+    $resultProduct = $stmt->get_result();
+    $stmt->close();
+} else {
+    $stmt = $conn->prepare("SELECT * FROM product");
+    if (!$stmt) {
+        die("Prepare failed: " . $conn->error);
+    }
+    $stmt->execute();
+    $resultProduct = $stmt->get_result();
+    $stmt->close();
 }
 ?>
 
@@ -52,7 +49,9 @@ if (!$resultProduct) {
             <section class="brand-header">
                 <?php if ($selectedBrand): ?>
                     <div class="brand-title">
-                        <h2><?php echo strtoupper(htmlspecialchars($selectedBrand)); ?></h2>
+                        <h2><?php echo strtoupper(
+                            htmlspecialchars($selectedBrand),
+                        ); ?></h2>
                     </div>
                 <?php else: ?>
                     <div class="brand-title">
@@ -63,16 +62,25 @@ if (!$resultProduct) {
 
             <section class="product-grid">
                 <?php while ($phone = mysqli_fetch_assoc($resultProduct)):
-                    $colour = json_decode($phone['colour']);
-                    ?>
+                    $colour = json_decode($phone["colour"]); ?>
                     <div class="product-card">
-                        <img src="<?php echo $phone['image_url']; ?>" alt="<?php echo $phone['model']; ?>"
+                        <img src="<?php echo $phone[
+                            "image_url"
+                        ]; ?>" alt="<?php echo $phone["model"]; ?>"
                             class="product-image">
-                        <h3><?php echo htmlspecialchars($phone['model']); ?></h3>
-                        <p class="price">S$<?php echo number_format($phone['price'], 2); ?></p>
-                        <a href="phone.php?product_id=<?php echo $phone['product_id']; ?>" class="buy-now-btn">Buy Now</a>
+                        <h3><?php echo htmlspecialchars(
+                            $phone["model"],
+                        ); ?></h3>
+                        <p class="price">S$<?php echo number_format(
+                            $phone["price"],
+                            2,
+                        ); ?></p>
+                        <a href="phone.php?product_id=<?php echo $phone[
+                            "product_id"
+                        ]; ?>" class="buy-now-btn">Buy Now</a>
                     </div>
-                <?php endwhile; ?>
+                <?php
+                endwhile; ?>
             </section>
         </div>
     </main>

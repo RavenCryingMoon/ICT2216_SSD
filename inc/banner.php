@@ -1,53 +1,63 @@
 <div class="banner">
     <div class="scrolling-content">
         <span>
-            NEW ARRIVALS
+            PRISM: SHOP
             <span class="dot">•</span>
-            FREE SHIPPING
+            COMPARE
             <span class="dot">•</span>
-            LATEST DEALS
+            DISCUSS
             <span class="dot">•</span>
-            SALE!
+            MATCH
             <span class="dot">•</span>
-        </span>
-        <span>
-            NEW ARRIVALS
-            <span class="dot">•</span>
-            FREE SHIPPING
-            <span class="dot">•</span>
-            LATEST DEALS
-            <span class="dot">•</span>
-            SALE!
+            SECURE ACCOUNTS
             <span class="dot">•</span>
         </span>
         <span>
-            NEW ARRIVALS
+            PRISM: SHOP
             <span class="dot">•</span>
-            FREE SHIPPING
+            COMPARE
             <span class="dot">•</span>
-            LATEST DEALS
+            DISCUSS
             <span class="dot">•</span>
-            SALE!
+            MATCH
             <span class="dot">•</span>
-        </span>
-        <span>
-            NEW ARRIVALS
-            <span class="dot">•</span>
-            FREE SHIPPING
-            <span class="dot">•</span>
-            LATEST DEALS
-            <span class="dot">•</span>
-            SALE!
+            SECURE ACCOUNTS
             <span class="dot">•</span>
         </span>
         <span>
-            NEW ARRIVALS
+            PRISM: SHOP
             <span class="dot">•</span>
-            FREE SHIPPING
+            COMPARE
             <span class="dot">•</span>
-            LATEST DEALS
+            DISCUSS
             <span class="dot">•</span>
-            SALE!
+            MATCH
+            <span class="dot">•</span>
+            SECURE ACCOUNTS
+            <span class="dot">•</span>
+        </span>
+        <span>
+            PRISM: SHOP
+            <span class="dot">•</span>
+            COMPARE
+            <span class="dot">•</span>
+            DISCUSS
+            <span class="dot">•</span>
+            MATCH
+            <span class="dot">•</span>
+            SECURE ACCOUNTS
+            <span class="dot">•</span>
+        </span>
+        <span>
+            PRISM: SHOP
+            <span class="dot">•</span>
+            COMPARE
+            <span class="dot">•</span>
+            DISCUSS
+            <span class="dot">•</span>
+            MATCH
+            <span class="dot">•</span>
+            SECURE ACCOUNTS
             <span class="dot">•</span>
         </span>
     </div>

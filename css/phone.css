@@ -40,7 +40,7 @@
 .phone-details-section {
     flex: 1 1 50%;
     min-width: 300px;
-    background-color: #2a2a2a;
+    background-color: #101826;
     padding: 1.5rem;
 }
 
@@ -59,7 +59,7 @@
 .price {
     font-size: 1.8rem;
     font-weight: bold;
-    color: #00ffa8;
+    color: #2ee6d6;
 }
 
 .color-selection,
@@ -124,12 +124,12 @@
 }
 
 .buy-now-btn {
-    background-color: #00ffa8;
+    background-color: #2ee6d6;
     color: #000;
 }
 
 .buy-now-btn:hover {
-    background-color: #00d88e;
+    background-color: #21c6b8;
 }
 
 .phone-specification h2 {
@@ -145,4 +145,125 @@
 
 .phone-specification li {
     margin-bottom: 0.5rem;
+}
+
+.phone-reviews {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #2a3245;
+}
+
+.reviews-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    gap: 1rem;
+}
+
+.reviews-link {
+    color: #2ee6d6;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.reviews-link:hover {
+    text-decoration: underline;
+}
+
+.review-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.review-card {
+    background-color: #0f1722;
+    border: 1px solid #1b2636;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.review-title {
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.review-meta {
+    color: #c7cbd3;
+    font-size: 0.9rem;
+    margin-bottom: 0.6rem;
+}
+
+.review-body {
+    color: #c7cbd3;
+    line-height: 1.5;
+}
+
+/* Reviews summary line */
+.reviews-summary {
+    margin-bottom: 0.75rem;
+}
+
+/* Write-a-review form */
+.write-review {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #2a3245;
+}
+
+.write-review h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.review-form-field {
+    margin-bottom: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.review-form-field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #c7cbd3;
+}
+
+.review-form-field input,
+.review-form-field textarea {
+    background-color: #0f1722;
+    border: 1px solid #2a3245;
+    border-radius: 6px;
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.review-form-field input:focus,
+.review-form-field textarea:focus {
+    outline: none;
+    border-color: #2ee6d6;
+}
+
+.review-form-error {
+    color: #ff6b6b;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.submit-review-btn {
+    background-color: #2ee6d6;
+    color: #000;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+}
+
+.submit-review-btn:hover {
+    background-color: #21c6b8;
 }
