@@ -96,9 +96,6 @@ try {
     ]);
 
 }   finally {
-    // Close the database connection
-    if (isset($conn) && $conn instanceof mysqli) {
-        $conn->close();
-    }
+    // Connection is managed by Database singleton - do not close here
 }
 ?>

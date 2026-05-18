@@ -52,6 +52,9 @@ if (isset($_GET['phone1']) && isset($_GET['phone2'])) {
         <?php include "inc/login.php"; ?>
         <div class="content">
             <h1>Compare Phones</h1>
+            <p class="compare-intro">
+                PRISM Spec Compare lets you line up pricing and hardware details side by side before you buy.
+            </p>
             <form method="GET" action="compare.php">
                 <label for="phone1">Select Phone 1:</label>
                 <select name="phone1" id="phone1" required>

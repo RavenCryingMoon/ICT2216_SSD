@@ -1,23 +1,26 @@
 <?php
-// filepath: d:\SIT\year1\Year_1_tri_2\INF1005_web_system\projvscode2\INF1005-website_proj\order_success.php
+/**
+ * Order Success Page
+ * Supports both Stripe and offline (mock) payment session IDs.
+ * For Stripe: session_id starts with "cs_"
+ * For Offline: session_id starts with "offline_"
+ */
 require_once "session_manager.php";
+require __DIR__ . "/config.php";
 require __DIR__ . "/db.php";
 
-// Error flag
 $hasError = false;
 $errorMessage = "";
 
 try {
-    // Check if session_id is provided in the URL
     $session_id = $_GET['session_id'] ?? null;
-
     if (!$session_id) {
         throw new Exception("Session ID not provided.");
     }
 
-    // Fetch order details from the database
     $db = Database::getInstance()->getConnection();
 
+    // Query works for both Stripe and offline session_ids
     $query = "SELECT o.orderid, o.order_status, 
                     a.address, a.city, a.state, a.postal_code, a.country,
                     u.first_name,
@@ -40,29 +43,21 @@ try {
 
     $stmt->close();
 
-    // Helper function to format the address
     function formatAddress($address, $city, $state, $postal_code, $country) {
-        $formatted_address = htmlspecialchars($address);
-        if (!empty($city)) {
-            $formatted_address .= ", " . htmlspecialchars($city);
-        }
-        if (!empty($state)) {
-            $formatted_address .= ", " . htmlspecialchars($state);
-        }
-        $formatted_address .= ", " . htmlspecialchars($postal_code);
-        $formatted_address .= ", " . htmlspecialchars($country);
-        return $formatted_address;
+        $parts = [];
+        if (!empty($address)) $parts[] = htmlspecialchars($address);
+        if (!empty($city)) $parts[] = htmlspecialchars($city);
+        if (!empty($state)) $parts[] = htmlspecialchars($state);
+        if (!empty($postal_code)) $parts[] = htmlspecialchars($postal_code);
+        if (!empty($country)) $parts[] = htmlspecialchars($country);
+        return implode(", ", $parts);
     }
 } catch (Exception $e) {
-    // Set error flag and message
     $hasError = true;
     $errorMessage = $e->getMessage();
-    
-    // Log the error for debugging
     error_log("Order Success Error: " . $e->getMessage());
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -81,15 +76,13 @@ try {
 
     <?php if ($hasError): ?>
         <script>
-            // Show a simple alert with the error message
             alert("Error: <?php echo addslashes($errorMessage); ?>");
-            // Redirect to orders page
             window.location.href = "orders.php";
         </script>
     <?php else: ?>
     <main role="main">
         <div class="container">
-            <h1 class="success">🎉 Order Successful!</h1>
+            <h1 class="success">&#127881; Order Successful!</h1>
             <p>Thank you, <strong><?php echo htmlspecialchars($order['first_name']); ?></strong>!</p>
             <p>Your order <strong>#<?php echo $order['orderid']; ?></strong> has been placed successfully.</p>
 

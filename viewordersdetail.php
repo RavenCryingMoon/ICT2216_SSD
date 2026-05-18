@@ -16,28 +16,13 @@ function viewordersdetail($userID, $orderNum)
 
     try {
         if ($userID){
-            // Securely parse database config
-            $configPath = '/var/www/private/db-config.ini';
-            if (!file_exists($configPath) || !is_readable($configPath)) {
-                throw new Exception("An error has occured. Please try again later.");
-            }
-            $config = parse_ini_file($configPath);
-        
-            if (!$config) {
-                throw new Exception("An error has occured. Please try again later.");
-            }
-        
-            // Create secure database connection
-            $conn = new mysqli(
-                $config['servername'],
-                $config['username'],
-                $config['password'],
-                $config['dbname']
-            );
-        
-            // Enhanced connection error handling
-            if ($conn->connect_errno) {
-                throw new Exception("An error has occured. Please try again later.");
+            // Use Database singleton
+            require_once __DIR__ . '/db.php';
+            $db = Database::getInstance();
+            $conn = $db->getConnection();
+
+            if (!$conn || $conn->connect_errno) {
+                throw new Exception("An error has occurred. Please try again later.");
             }
 
             // Prepared statement to prevent SQL injection
@@ -134,9 +119,8 @@ function viewordersdetail($userID, $orderNum)
                 ];
             }
 
-            // Close statement and connection
+            // Close statement (connection is managed by singleton)
             $stmt->close();
-            $conn->close();
 
             // Set success status
             $success = !empty($orders);

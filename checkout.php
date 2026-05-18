@@ -1,35 +1,45 @@
 <?php
 require_once "session_manager.php";
-require_once "get_cart.php";
+require_once "cartFunctions.php";
 require_once "checkout_functions.php";
+require_once "db.php";
+
+// Always fetch cart items fresh — do not rely on require_once get_cart.php
+// which may be a no-op if inc/cart.php already included it.
+$userId = $_SESSION["user_id"] ?? null;
+$cartItems = retrieveCartDetails($userId);
 
 // Error flag
 $hasError = false;
-$errorMessage = '';
-
+$errorMessage = "";
+$userPoints = 0;
+$hasDefaultAddress = false;
+$defaultShippingAddress = null;
 
 try {
     // Check if cart is empty
     if (empty($cartItems)) {
-        throw new Exception("Your shopping cart is empty. Please add items before proceeding to checkout.");
+        throw new Exception(
+            "Your shopping cart is empty. Please add items before proceeding to checkout.",
+        );
     }
     // Generate CSRF token if not set
-    if (!isset($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    if (!isset($_SESSION["csrf_token"])) {
+        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
     }
 
     // Fetch user points from the database
-    $userID = $_SESSION['user_id'] ?? null;
+    $userID = $_SESSION["user_id"] ?? null;
     if (!$userID) {
         throw new Exception("Please log in to proceed with checkout.");
     }
     $db = Database::getInstance()->getConnection();
     $stmt = $db->prepare("
         SELECT users.points, users.default_shipping_address_id,
-            addresses.first_name, addresses.last_name, addresses.address, 
-            addresses.apartment, addresses.city, addresses.state, 
-            addresses.postal_code, addresses.country, addresses.phone_number 
-        FROM users 
+            addresses.first_name, addresses.last_name, addresses.address,
+            addresses.apartment, addresses.city, addresses.state,
+            addresses.postal_code, addresses.country, addresses.phone_number
+        FROM users
         LEFT JOIN addresses ON users.default_shipping_address_id = addresses.address_id
         WHERE users.user_id = ?
     ");
@@ -37,96 +47,98 @@ try {
     $stmt->execute();
     $result = $stmt->get_result();
     $user = $result->fetch_assoc();
-    $userPoints = $user['points'] ?? 0;
+    $userPoints = $user["points"] ?? 0;
 
-    $hasDefaultAddress = !empty($user['default_shipping_address_id']);
+    $hasDefaultAddress = !empty($user["default_shipping_address_id"]);
     $defaultShippingAddress = null;
 
     if ($hasDefaultAddress) {
         $defaultShippingAddress = [
-            'first_name' => $user['first_name'],
-            'last_name' => $user['last_name'],
-            'address' => $user['address'],
-            'apartment' => $user['apartment'],
-            'city' => $user['city'],
-            'state' => $user['state'],
-            'postal_code' => $user['postal_code'],
-            'country' => $user['country'],
-            'phone' => $user['phone_number']
+            "first_name" => $user["first_name"],
+            "last_name" => $user["last_name"],
+            "address" => $user["address"],
+            "apartment" => $user["apartment"],
+            "city" => $user["city"],
+            "state" => $user["state"],
+            "postal_code" => $user["postal_code"],
+            "country" => $user["country"],
+            "phone" => $user["phone_number"],
         ];
     }
 
     // Handle form submission securely
-    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['first_name'])) {
-
+    if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["first_name"])) {
         // Validate CSRF token
-        if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        if (
+            !isset($_POST["csrf_token"]) ||
+            $_POST["csrf_token"] !== $_SESSION["csrf_token"]
+        ) {
             die("Invalid CSRF token.");
         }
 
         // Check which shipping option was selected
-        $shippingOption = $_POST['shipping_option'] ?? 'new';
+        $shippingOption = $_POST["shipping_option"] ?? "new";
 
-        if ($shippingOption === 'default' && $hasDefaultAddress) {
+        if ($shippingOption === "default" && $hasDefaultAddress) {
             // Use the default shipping address
-            $_SESSION['shipping_address'] = $defaultShippingAddress;
+            $_SESSION["shipping_address"] = $defaultShippingAddress;
         } else {
             // Validate and sanitize new address input using validateShippingData
             $shippingData = validateShippingData($_POST);
 
             // Store the validated shipping data in the session
-            $_SESSION['shipping_address'] = [
-                'first_name' => $shippingData['first_name'],
-                'last_name' => $shippingData['last_name'],
-                'country' => $shippingData['country'],
-                'address' => $shippingData['address'],
-                'apartment' => $shippingData['apartment'],
-                'city' => $shippingData['city'],
-                'state' => $shippingData['state'],
-                'postal_code' => $shippingData['postal_code'],
-                'phone' => $shippingData['phone'],
+            $_SESSION["shipping_address"] = [
+                "first_name" => $shippingData["first_name"],
+                "last_name" => $shippingData["last_name"],
+                "country" => $shippingData["country"],
+                "address" => $shippingData["address"],
+                "apartment" => $shippingData["apartment"],
+                "city" => $shippingData["city"],
+                "state" => $shippingData["state"],
+                "postal_code" => $shippingData["postal_code"],
+                "phone" => $shippingData["phone"],
             ];
         }
 
         // Check if the user wants to use points
-        $pointsUsed = isset($_POST['points_to_use']) ? (int)$_POST['points_to_use'] : 0;
+        $pointsUsed = isset($_POST["points_to_use"])
+            ? (int) $_POST["points_to_use"]
+            : 0;
 
         // Validate points input
         if ($pointsUsed < 0 || $pointsUsed > $userPoints) {
-            die("Invalid points input. Points used cannot exceed available points or be negative.");
+            die(
+                "Invalid points input. Points used cannot exceed available points or be negative."
+            );
         }
 
         $pointsUsed = min($pointsUsed, $userPoints); // Ensure pointsUsed is valid
         $discount = $pointsUsed > 0 ? $pointsUsed : 0; // 1 point = $1 discount
 
-
-
         // Store sanitized shipping address in session
         // $_SESSION['shipping_address'] = $shippingData;
-        $_SESSION['discount'] = $discount;
-        $_SESSION['points_used'] = $pointsUsed;
-        
+        $_SESSION["discount"] = $discount;
+        $_SESSION["points_used"] = $pointsUsed;
 
         // Redirect to payment page
-        header("Location: payment.php"); 
+        header("Location: payment.php");
         exit();
     }
 
-    $discount = $_SESSION['discount'] ?? 0;
+    $discount = $_SESSION["discount"] ?? 0;
     // Calculate totals and store in session securely
     $totals = calculateTotals($cartItems, $discount);
-    $_SESSION['subtotal'] = $totals['subtotal'];
-    $_SESSION['tax'] = $totals['tax'];
-    $_SESSION['shipping_fee'] = $totals['shipping_fee'];
-    $_SESSION['duties_fee'] = $totals['duties_fee'];
-    $_SESSION['total'] = $totals['total'];
-    $_SESSION['cart_items'] = $cartItems;
-
+    $_SESSION["subtotal"] = $totals["subtotal"];
+    $_SESSION["tax"] = $totals["tax"];
+    $_SESSION["shipping_fee"] = $totals["shipping_fee"];
+    $_SESSION["duties_fee"] = $totals["duties_fee"];
+    $_SESSION["total"] = $totals["total"];
+    $_SESSION["cart_items"] = $cartItems;
 } catch (Exception $e) {
     // Set error flag and message
     $hasError = true;
     $errorMessage = $e->getMessage();
-    
+
     // Log the error for debugging
     error_log("Checkout Error: " . $e->getMessage());
 }
@@ -140,17 +152,17 @@ try {
     <link rel="stylesheet" href="css/checkout.css">
     <script defer src="js/checkout.js"></script>
 </head>
-<body data-user-points="<?php echo $userPoints; ?>" 
-      data-subtotal="<?php echo $_SESSION['subtotal']; ?>"
-      data-shipping-fee="<?php echo $_SESSION['shipping_fee']; ?>"
-      data-duties-fee="<?php echo $_SESSION['duties_fee']; ?>"
-      data-tax="<?php echo $_SESSION['tax']; ?>">
+<body data-user-points="<?php echo $userPoints; ?>"
+      data-subtotal="<?php echo $_SESSION["subtotal"]; ?>"
+      data-shipping-fee="<?php echo $_SESSION["shipping_fee"]; ?>"
+      data-duties-fee="<?php echo $_SESSION["duties_fee"]; ?>"
+      data-tax="<?php echo $_SESSION["tax"]; ?>">
 
     <header role="banner">
         <?php include "inc/banner.php"; ?>
         <?php include "inc/nav.php"; ?>
     </header>
-    
+
     <div class="modals-container">
         <?php include "inc/cart.php"; ?>
         <?php include "inc/register.php"; ?>
@@ -186,7 +198,9 @@ try {
                 <div class="card-body">
                     <form id="shipping-form" method="POST" onsubmit="return validateForm();">
                         <!-- CSRF Token -->
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(
+                            $_SESSION["csrf_token"],
+                        ); ?>">
 
                         <div class="shipping-options">
                             <h3>Shipping Address</h3>
@@ -196,22 +210,56 @@ try {
                                 <input type="radio" id="defaultAddress" name="shipping_option" value="default" class="address-radio" checked>
                                 <div class="address-details">
                                     <div class="address-name">
-                                        <?php echo htmlspecialchars($defaultShippingAddress['first_name'] . ' ' . $defaultShippingAddress['last_name']); ?>
+                                        <?php echo htmlspecialchars(
+                                            $defaultShippingAddress[
+                                                "first_name"
+                                            ] .
+                                                " " .
+                                                $defaultShippingAddress[
+                                                    "last_name"
+                                                ],
+                                        ); ?>
                                     </div>
                                     <div class="address-line">
-                                        <?php echo htmlspecialchars($defaultShippingAddress['address']); ?>
-                                        <?php if (!empty($defaultShippingAddress['apartment'])): ?>
-                                            , <?php echo htmlspecialchars($defaultShippingAddress['apartment']); ?>
+                                        <?php echo htmlspecialchars(
+                                            $defaultShippingAddress["address"],
+                                        ); ?>
+                                        <?php if (
+                                            !empty(
+                                                $defaultShippingAddress[
+                                                    "apartment"
+                                                ]
+                                            )
+                                        ): ?>
+                                            , <?php echo htmlspecialchars(
+                                                $defaultShippingAddress[
+                                                    "apartment"
+                                                ],
+                                            ); ?>
                                         <?php endif; ?>
                                     </div>
                                     <div class="address-line">
-                                        <?php echo htmlspecialchars($defaultShippingAddress['city'] . ', ' . $defaultShippingAddress['state'] . ' ' . $defaultShippingAddress['postal_code']); ?>
+                                        <?php echo htmlspecialchars(
+                                            $defaultShippingAddress["city"] .
+                                                ", " .
+                                                $defaultShippingAddress[
+                                                    "state"
+                                                ] .
+                                                " " .
+                                                $defaultShippingAddress[
+                                                    "postal_code"
+                                                ],
+                                        ); ?>
                                     </div>
                                     <div class="address-line">
-                                        <?php echo htmlspecialchars($defaultShippingAddress['country']); ?>
+                                        <?php echo htmlspecialchars(
+                                            $defaultShippingAddress["country"],
+                                        ); ?>
                                     </div>
                                     <div class="address-line">
-                                        Phone: <?php echo htmlspecialchars($defaultShippingAddress['phone']); ?>
+                                        Phone: <?php echo htmlspecialchars(
+                                            $defaultShippingAddress["phone"],
+                                        ); ?>
                                     </div>
                                     <div class="address-badge">
                                         <small>Default Address</small>
@@ -221,8 +269,12 @@ try {
                             <?php endif; ?>
 
                             <!-- New address option -->
-                            <div class="address-card <?php echo (!$hasDefaultAddress) ? 'selected' : ''; ?>" id="new-address-card">
-                                <input type="radio" id="newAddress" name="shipping_option" value="new" class="address-radio" <?php echo (!$hasDefaultAddress) ? 'checked' : ''; ?>>
+                            <div class="address-card <?php echo !$hasDefaultAddress
+                                ? "selected"
+                                : ""; ?>" id="new-address-card">
+                                <input type="radio" id="newAddress" name="shipping_option" value="new" class="address-radio" <?php echo !$hasDefaultAddress
+                                    ? "checked"
+                                    : ""; ?>>
                                 <div class="address-details">
                                     <div class="address-name">Use a different address</div>
                                     <div class="address-line">
@@ -232,7 +284,9 @@ try {
                             </div>
 
                             <!-- Shipping form for entering a new address -->
-                            <div id="newAddressForm" style="<?php echo ($hasDefaultAddress) ? 'display: none;' : ''; ?>">
+                            <div id="newAddressForm" style="<?php echo $hasDefaultAddress
+                                ? "display: none;"
+                                : ""; ?>">
                                 <label for="first_name">First Name*</label>
                                 <input type="text" id="first_name" name="first_name" required maxlength="50" pattern="[A-Za-z\s]+" title="Only letters and spaces are allowed">
 
@@ -280,9 +334,9 @@ try {
                                 </div>
                                 <div id="pointsInputContainer" style="display: none;">
                                     <label for="pointsToUse">Enter points to use:</label>
-                                    <input type="number" id="pointsToUse" name="points_to_use" 
-                                        min="0" 
-                                        max="<?php echo $userPoints; ?>" 
+                                    <input type="number" id="pointsToUse" name="points_to_use"
+                                        min="0"
+                                        max="<?php echo $userPoints; ?>"
                                         value="0">
                                     <p>Discount: <span id="discountAmount">S$0.00</span></p>
                                 </div>
@@ -304,22 +358,40 @@ try {
 
             <?php foreach ($cartItems as $item): ?>
                 <div class="cart-item">
-                    <img src="<?php echo htmlspecialchars($item['image_url']); ?>" alt="Product">
+                    <img src="<?php echo htmlspecialchars(
+                        $item["image_url"],
+                    ); ?>" alt="Product">
                     <div>
-                        <p class="product-name"><?php echo htmlspecialchars($item['model']); ?></p>
-                        <p>Quantity: <?php echo htmlspecialchars($item['quantity']); ?></p>
-                        <p>S$<?php echo htmlspecialchars(number_format($item['total_price'], 2)); ?></p>
+                        <p class="product-name"><?php echo htmlspecialchars(
+                            $item["model"],
+                        ); ?></p>
+                        <p>Quantity: <?php echo htmlspecialchars(
+                            $item["quantity"],
+                        ); ?></p>
+                        <p>S$<?php echo htmlspecialchars(
+                            number_format($item["total_price"], 2),
+                        ); ?></p>
                     </div>
                 </div>
             <?php endforeach; ?>
 
             <div class="price-summary">
-                <p>Subtotal: <span>S$<?php echo $_SESSION['subtotal']; ?></span></p>
-                <p>Duties: <span>S$<?php echo $_SESSION['duties_fee']; ?></span></p>
-                <p>Estimated Tax: <span>S$<?php echo $_SESSION['tax']; ?></span></p>
-                <p>Estimated Shipping: <span>S$<?php echo $_SESSION['shipping_fee']; ?></span></p>
+                <p>Subtotal: <span>S$<?php echo $_SESSION[
+                    "subtotal"
+                ]; ?></span></p>
+                <p>Duties: <span>S$<?php echo $_SESSION[
+                    "duties_fee"
+                ]; ?></span></p>
+                <p>Estimated Tax: <span>S$<?php echo $_SESSION[
+                    "tax"
+                ]; ?></span></p>
+                <p>Estimated Shipping: <span>S$<?php echo $_SESSION[
+                    "shipping_fee"
+                ]; ?></span></p>
                 <hr>
-                <p class="total">Total: <span>S$<?php echo $_SESSION['total']; ?></span></p>
+                <p class="total">Total: <span>S$<?php echo $_SESSION[
+                    "total"
+                ]; ?></span></p>
             </div>
         </aside>
     </main>

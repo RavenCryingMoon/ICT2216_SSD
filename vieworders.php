@@ -7,31 +7,10 @@ function viewallorders($userID)
     global $orders, $errorMsg, $success;
 
     if ($userID) {
-        // parse database config
-        $config = parse_ini_file('/var/www/private/db-config.ini');
-        
-        if (!$config) {
-            http_response_code(500);
-            $errorMsg = "An error has occurred. Please try again later.";
-            $success = false;
-            return;
-        }
-        
-        // make sql database connection
-        $conn = new mysqli(
-            $config['servername'],
-            $config['username'],
-            $config['password'],
-            $config['dbname']
-        );
-        
-        // check connection
-        if ($conn->connect_error) {
-            http_response_code(500);
-            $errorMsg = "An error has occurred. Please try again later.";
-            $success = false;
-            return;
-        }
+        // Use Database singleton
+        require_once __DIR__ . '/db.php';
+        $db = Database::getInstance();
+        $conn = $db->getConnection();
 
         // query to get orders
         $sql = "SELECT 
@@ -65,9 +44,8 @@ function viewallorders($userID)
             $success = false;
         }
 
-        // close connection
+        // close statement (connection is managed by singleton)
         $stmt->close();
-        $conn->close();
         $success = true;
         return $orders;
     }

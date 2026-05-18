@@ -22,25 +22,139 @@ error_reporting(E_ALL);
         <?php include "inc/register.php"; ?>
         <?php include "inc/login.php"; ?>
         <div class="content">
+            <section class="hero">
+                <div class="hero-copy">
+                    <p class="hero-eyebrow">PRISM Mobile Tech Collective</p>
+                    <h1>Shop phones with a community behind every decision.</h1>
+                    <p class="hero-lede">
+                        PRISM is a secure, mobile first platform that merges e-commerce, public tech forums, verified
+                        reviews, and side by side specification comparisons. Use PRISM Match to get personalized
+                        recommendations based on your lifestyle.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="brands.php" class="btn-primary">Shop phones</a>
+                        <a href="survey.php" class="btn-secondary">Take the PRISM Match survey</a>
+                    </div>
+                    <div class="hero-highlights">
+                        <div class="highlight-card">
+                            <h3>Compare</h3>
+                            <p>Line up specs, prices, and features in seconds.</p>
+                        </div>
+                        <div class="highlight-card">
+                            <h3>Community</h3>
+                            <p>Join open discussions and read real world reviews.</p>
+                        </div>
+                        <div class="highlight-card">
+                            <h3>PRISM Match</h3>
+                            <p>Answer quick questions to find the right device.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-card">
+                        <p class="hero-card-label">Flagship pick</p>
+                        <img src="images/galaxy_s25_black.png" alt="Samsung Galaxy S25 Ultra">
+                        <p class="hero-card-meta">Galaxy S25 Ultra</p>
+                    </div>
+                    <div class="hero-card">
+                        <p class="hero-card-label">Foldable focus</p>
+                        <img src="images/galaxy_zfold_6.png" alt="Samsung Galaxy Z Fold 6">
+                        <p class="hero-card-meta">Galaxy Z Fold 6</p>
+                    </div>
+                    <div class="hero-card">
+                        <p class="hero-card-label">Creator ready</p>
+                        <img src="images/huaweimatext.png" alt="Huawei Mate XT">
+                        <p class="hero-card-meta">Huawei Mate XT</p>
+                    </div>
+                    <div class="hero-card">
+                        <p class="hero-card-label">Everyday value</p>
+                        <img src="images/iphone16.png" alt="iPhone 16">
+                        <p class="hero-card-meta">iPhone 16</p>
+                    </div>
+                </div>
+            </section>
 
-            <div class="animated-bg">
-                <img src="images/Linkify_brand_black.png" alt="Linkify_brand_black" class="logo">
-            </div>
-            <div class="banner-section">
-                <div class="banner-item">
-                    <img src="images/samsungbanner.png" alt="Samsung Galaxy S25 Ultra" class="banner-img">
-                    <a href="brands.php?brand=samsung" class="banner-btn">View Samsung Phones</a>
-                </div>
-                <div class="banner-item">
-                    <img src="images/huaweibanner.png" alt="Huawei Mate XT" class="banner-img">
-                    <a href="brands.php?brand=huawei" class="banner-btn">View Huawei Phones</a>
-                </div>
-                <div class="banner-item">
-                    <img src="images/applebanner.png" alt="iPhone 16e" class="banner-img">
-                    <a href="brands.php?brand=apple" class="banner-btn">View Apple Phones</a>
-                </div>
-            </div>
+            <section class="feature-grid">
+                <article class="feature-card">
+                    <h3>Public Tech Forums</h3>
+                    <p>Ask questions, share knowledge, and learn from other mobile enthusiasts.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>Verified Reviews</h3>
+                    <p>Rate devices, post hands on impressions, and help others decide.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>Spec Compare</h3>
+                    <p>Compare cameras, displays, and performance across brands instantly.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>Secure Accounts</h3>
+                    <p>Custom authentication and role based access keep data protected.</p>
+                </article>
+            </section>
 
+            <section class="match-banner">
+                <div class="match-copy">
+                    <h2>PRISM Match survey</h2>
+                    <p>Tell us how you live and work, then get curated device suggestions.</p>
+                </div>
+                <div class="match-actions">
+                    <a href="survey.php" class="btn-primary">Start the survey</a>
+                    <a href="compare.php" class="btn-secondary">Compare recommendations</a>
+                </div>
+            </section>
+
+            <section class="community-preview">
+                <div class="community-copy">
+                    <h2>Public tech community</h2>
+                    <p>From battery life tips to camera comparisons, the PRISM community keeps you informed.</p>
+                    <a href="community.php" class="btn-secondary">Visit community</a>
+                </div>
+                <div class="thread-list">
+                    <div class="thread-item">
+                        <p class="thread-title">Best mid range phone for 2026 travel creators?</p>
+                        <p class="thread-meta">72 replies · Latest: 10 min ago</p>
+                    </div>
+                    <div class="thread-item">
+                        <p class="thread-title">Galaxy vs iPhone: camera workflow comparison</p>
+                        <p class="thread-meta">48 replies · Latest: 1 hr ago</p>
+                    </div>
+                    <div class="thread-item">
+                        <p class="thread-title">PRISM Match recommended: my results</p>
+                        <p class="thread-meta">23 replies · Latest: 3 hr ago</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="brand-spotlights">
+                <div class="section-title">
+                    <h2>Brand spotlights</h2>
+                    <p>Explore the latest from top mobile innovators.</p>
+                </div>
+                <div class="spotlight-grid">
+                    <article class="spotlight-card">
+                        <img src="images/samsungbanner.png" alt="Samsung spotlight">
+                        <div class="spotlight-overlay">
+                            <h3>Samsung Galaxy line</h3>
+                            <a href="brands.php?brand=samsung" class="btn-primary">Shop Samsung</a>
+                        </div>
+                    </article>
+                    <article class="spotlight-card">
+                        <img src="images/huaweibanner.png" alt="Huawei spotlight">
+                        <div class="spotlight-overlay">
+                            <h3>Huawei Mate series</h3>
+                            <a href="brands.php?brand=huawei" class="btn-primary">Shop Huawei</a>
+                        </div>
+                    </article>
+                    <article class="spotlight-card">
+                        <img src="images/applebanner.png" alt="Apple spotlight">
+                        <div class="spotlight-overlay">
+                            <h3>Apple iPhone</h3>
+                            <a href="brands.php?brand=apple" class="btn-primary">Shop Apple</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
         </div>
     </main>
     <?php

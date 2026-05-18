@@ -5,17 +5,16 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Fetch distinct brands from the Product table
-$query = "SELECT DISTINCT brand FROM product";
-$result = mysqli_query($conn, $query);
-
-if (!$result) {
-  die("Query failed: " . mysqli_error($conn));
-}
-
-// Store brands in an array so we can iterate over them twice
 $brands = [];
-while ($row = mysqli_fetch_assoc($result)) {
-  $brands[] = $row;
+if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
+  $query = "SELECT DISTINCT brand FROM product";
+  $result = mysqli_query($conn, $query);
+
+  if ($result) {
+    while ($row = mysqli_fetch_assoc($result)) {
+      $brands[] = $row;
+    }
+  }
 }
 ?>
 
@@ -23,8 +22,8 @@ while ($row = mysqli_fetch_assoc($result)) {
   <div class="nav-menu">
     <!-- Desktop Navigation -->
     <div class="desktop-nav">
-      <a href="index.php" class="desktop-logo">
-        <img src="images/Linkify_brand_white.png" alt="Linkify_brand_white">
+      <a href="index.php" class="desktop-logo" aria-label="PRISM Home">
+        <span class="brand-mark">PRISM</span>
       </a>
       <div class="nav-links desktop-links">
         <div class="nav-left">
@@ -44,8 +43,10 @@ while ($row = mysqli_fetch_assoc($result)) {
               <?php endforeach; ?>
             </div>
           </div>
-          <a href="about.php" class="nav-link">About</a>
           <a href="compare.php" class="nav-link">Compare</a>
+          <a href="community.php" class="nav-link">Community</a>
+          <a href="survey.php" class="nav-link">Survey</a>
+          <a href="about.php" class="nav-link">About</a>
         </div>
         <div class="nav-right">
           <?php if (isset($_SESSION['user_id'])): ?>
@@ -70,8 +71,8 @@ while ($row = mysqli_fetch_assoc($result)) {
     <!-- Mobile Navigation -->
     <div class="mobile-nav-container">
       <div class="mobile-header">
-        <a href="index.php" class="mobile-logo">
-          <img src="images/Linkify_brand_white.png" alt="Linkify_brand_white">
+        <a href="index.php" class="mobile-logo" aria-label="PRISM Home">
+          <span class="brand-mark">PRISM</span>
         </a>
         <div class="menu-toggle" id="mobile-menu">
           <span class="bar"></span>
@@ -88,6 +89,9 @@ while ($row = mysqli_fetch_assoc($result)) {
             </a>
           <?php endforeach; ?>
         </div>
+        <a href="compare.php" class="nav-link">Compare</a>
+        <a href="community.php" class="nav-link">Community</a>
+        <a href="survey.php" class="nav-link">Survey</a>
         <a href="about.php" class="nav-link">About</a>
         <?php if (isset($_SESSION['user_id'])): ?>
           <?php if ($_SESSION['user_role'] === 'admin'): ?>
