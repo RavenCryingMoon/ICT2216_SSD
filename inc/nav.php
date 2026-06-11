@@ -47,6 +47,7 @@ if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
           <a href="community.php" class="nav-link">Community</a>
           <a href="survey.php" class="nav-link">Survey</a>
           <a href="about.php" class="nav-link">About</a>
+          <a href="support.php" class="nav-link">Support</a>
         </div>
         <div class="nav-right">
           <?php if (isset($_SESSION['user_id'])): ?>
@@ -93,6 +94,7 @@ if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
         <a href="community.php" class="nav-link">Community</a>
         <a href="survey.php" class="nav-link">Survey</a>
         <a href="about.php" class="nav-link">About</a>
+        <a href="support.php" class="nav-link">Support</a>
         <?php if (isset($_SESSION['user_id'])): ?>
           <?php if ($_SESSION['user_role'] === 'admin'): ?>
             <a href="dev.php" class="nav-link" id="admin-btn">Dev Dashboard</a>
