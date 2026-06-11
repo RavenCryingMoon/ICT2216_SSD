@@ -2,6 +2,19 @@
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
+
+require_once "db.php";
+$db = Database::getInstance()->getConnection();
+
+// Fetch Top 3 Latest Threads for Preview
+$thread_stmt = $db->query("
+    SELECT fp.post_id, fp.title, fp.created_at,
+    (SELECT COUNT(*) FROM forum_replies fr WHERE fr.post_id = fp.post_id) AS reply_count
+    FROM forum_posts fp
+    ORDER BY fp.created_at DESC 
+    LIMIT 3
+");
+$preview_threads = $thread_stmt ? $thread_stmt->fetch_all(MYSQLI_ASSOC) : [];
 ?>
 
 <!DOCTYPE html>
@@ -111,18 +124,16 @@ error_reporting(E_ALL);
                     <a href="community.php" class="btn-secondary">Visit community</a>
                 </div>
                 <div class="thread-list">
-                    <div class="thread-item">
-                        <p class="thread-title">Best mid range phone for 2026 travel creators?</p>
-                        <p class="thread-meta">72 replies · Latest: 10 min ago</p>
-                    </div>
-                    <div class="thread-item">
-                        <p class="thread-title">Galaxy vs iPhone: camera workflow comparison</p>
-                        <p class="thread-meta">48 replies · Latest: 1 hr ago</p>
-                    </div>
-                    <div class="thread-item">
-                        <p class="thread-title">PRISM Match recommended: my results</p>
-                        <p class="thread-meta">23 replies · Latest: 3 hr ago</p>
-                    </div>
+                    <?php if (empty($preview_threads)): ?>
+                        <p style="color: white; padding: 1rem;">No recent community activity.</p>
+                    <?php else: foreach ($preview_threads as $t): ?>
+                        <a href="thread.php?id=<?php echo $t['post_id']; ?>" style="text-decoration: none; color: inherit; display: block; transition: background-color 0.2s ease;">
+                            <div class="thread-item" style="padding: 1rem; border-radius: 8px;">
+                                <p class="thread-title"><?php echo htmlspecialchars($t['title']); ?></p>
+                                <p class="thread-meta"><?php echo $t['reply_count']; ?> replies · Started: <?php echo date('M j, Y', strtotime($t['created_at'])); ?></p>
+                            </div>
+                        </a>
+                    <?php endforeach; endif; ?>
                 </div>
             </section>
 

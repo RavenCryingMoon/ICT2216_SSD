@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . "/../csrf_helper.php"; ?>
 <div id="register-overlay" class="overlay"></div>
 
 <div id="register-modal" class="modal">
@@ -7,6 +8,7 @@
     <p>Please fill in your details to create an account.</p>
 
     <form action="process_register.php" method="POST" class="register-form" id="register-form">
+        <?php echo getCsrfTokenField(); ?>
         <label for="register-fname">First Name</label>
         <input type="text" id="register-fname" name="register-fname" required>
 
@@ -98,8 +100,13 @@ document.getElementById('register-form').addEventListener('submit', function(eve
                 .then(text => JSON.parse(text))
                 .then(loginResult => {
                     if (loginResult.success === true) {
-                        // Login succeeded — redirect to index
-                        window.location.href = 'index.php';
+                        if (loginResult.require_2fa) {
+                            window.location.href = 'verify_2fa.php';
+                        } else if (loginResult.require_2fa_setup) {
+                            window.location.href = 'setup_2fa.php';
+                        } else {
+                            window.location.href = 'index.php';
+                        }
                     } else {
                         // Login failed — fall back to showing the login modal
                         document.getElementById('register-modal').style.display = 'none';

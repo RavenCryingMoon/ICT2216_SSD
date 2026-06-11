@@ -11,6 +11,7 @@ header("Content-Type: application/json");
 
 require_once __DIR__ . "/session_manager.php";
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/csrf_helper.php";
 
 $response = ["success" => false, "message" => ""];
 
@@ -88,6 +89,12 @@ try {
     //  POST  create_review                                                 //
     // ------------------------------------------------------------------ //
     if ($action === "create_review") {
+        if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            http_response_code(400);
+            echo json_encode(["success" => false, "message" => "Invalid CSRF token."]);
+            exit();
+        }
+        
         if (!isLoggedIn()) {
             http_response_code(401);
             echo json_encode([

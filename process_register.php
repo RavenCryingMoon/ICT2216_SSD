@@ -7,6 +7,26 @@ error_reporting(E_ALL);
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 require_once "validation_helper.php";
+require_once "csrf_helper.php";
+
+// Rate Limiting Check
+if (isset($_SESSION['register_attempts']) && $_SESSION['register_attempts'] >= 5) {
+    if (time() - $_SESSION['last_register_attempt'] < 900) { // 15 minutes lockout
+        ob_end_clean();
+        echo json_encode(['success' => false, 'message' => 'Too many registration attempts. Please try again later.']);
+        exit();
+    }
+    // Reset after 15 mins
+    $_SESSION['register_attempts'] = 0;
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+        ob_end_clean();
+        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token.']);
+        exit();
+    }
+}
 
 global $fname, $lname, $email, $pwd_hashed, $errorMsg, $success;
 $fname = "";
@@ -69,6 +89,13 @@ try {
 // If no errors, proceed with saving to DB
 if ($success) {
     saveMemberToDB();
+}
+
+if (!$success) {
+    $_SESSION['register_attempts'] = ($_SESSION['register_attempts'] ?? 0) + 1;
+    $_SESSION['last_register_attempt'] = time();
+} else {
+    $_SESSION['register_attempts'] = 0;
 }
 
 ob_end_clean();

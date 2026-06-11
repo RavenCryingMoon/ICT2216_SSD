@@ -1,0 +1,146 @@
+.content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 4rem 2rem 5rem;
+}
+
+.support-hero {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.support-hero h1 {
+    font-family: "Unbounded", sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 1rem;
+    color: var(--prism-cloud);
+}
+
+.support-hero p {
+    color: var(--prism-muted);
+    line-height: 1.6;
+    font-size: 1.1rem;
+}
+
+.support-card {
+    background: var(--prism-night);
+    border: 1px solid #1b2636;
+    border-radius: 18px;
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.support-card h2 {
+    font-family: "Unbounded", sans-serif;
+    color: var(--prism-cyan);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--prism-muted);
+}
+
+.form-group input, .form-group textarea {
+    width: 100%;
+    padding: 1rem;
+    background: #141f2d;
+    border: 1px solid #1b2636;
+    border-radius: 8px;
+    color: var(--prism-cloud);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.form-group input:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--prism-cyan);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 150px;
+}
+
+.btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--prism-cyan);
+    color: var(--prism-ink);
+    border: none;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 10px 24px rgba(46, 230, 214, 0.25);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: rgba(15, 23, 34, 0.6);
+    color: var(--prism-cloud);
+    border: 1px solid rgba(46, 230, 214, 0.7);
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15, 23, 34, 0.4);
+}
+
+.alert {
+    padding: 1rem;
+    margin-bottom: 2rem;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.alert-success { 
+    background: rgba(46, 230, 214, 0.1); 
+    color: var(--prism-cyan); 
+    border: 1px solid rgba(46, 230, 214, 0.3); 
+}
+
+.alert-error { 
+    background: rgba(240, 113, 103, 0.1); 
+    color: var(--prism-rose); 
+    border: 1px solid rgba(240, 113, 103, 0.3); 
+}
+
+.ticket-status-box {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #141f2d;
+    border: 1px solid #1b2636;
+    border-radius: 12px;
+}
+
+.ticket-status-box h3 {
+    font-family: "Unbounded", sans-serif;
+    color: var(--prism-cyan);
+    margin-bottom: 1rem;
+}
+
+.ticket-status-box p {
+    margin-bottom: 0.5rem;
+    color: var(--prism-muted);
+}
