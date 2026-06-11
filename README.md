@@ -42,7 +42,9 @@ Your folder structure should look like:
 ICT2216_SSD/
 ├── db/
 │   ├── schema.sql
-│   └── seed.sql
+│   ├── seed.sql
+│   ├── forceschema.sql
+│   └── forceseed.sql
 ├── inc/
 ├── js/
 ├── css/
@@ -51,6 +53,8 @@ ICT2216_SSD/
 ├── config.php
 ├── db.php
 ├── index.php
+├── support.php
+├── thread.php
 └── ...
 ```
 
@@ -76,6 +80,7 @@ composer install
 This installs:
 - `stripe/stripe-php` — Stripe payment integration
 - `vlucas/phpdotenv` — `.env` file loader
+- `phpmailer/phpmailer` — Email integration for OTPs
 
 ---
 
@@ -98,6 +103,12 @@ DB_PORT=3306
 
 STRIPE_SECRET_KEY=sk_test_YOUR_KEY_HERE
 STRIPE_PUBLIC_KEY=pk_test_YOUR_KEY_HERE
+
+SMTP_HOST=
+SMTP_USER=
+SMTP_PASS=
+SMTP_PORT=587
+SMTP_FROM=noreply@prism.com
 ```
 
 > **How Configuration Works (`.env` vs `config.php`)**: PRISM uses `config.php` to safely load variables from `.env` using `vlucas/phpdotenv`. `config.php` parses the `.env` file and defines PHP constants for the app to use. The hardcoded values you see in `config.php` (like `'root'`) are strictly **local development fallbacks** used only if the `.env` file is missing or a key is omitted.
@@ -117,6 +128,8 @@ STRIPE_PUBLIC_KEY=pk_test_YOUR_KEY_HERE
 3. Import `db/schema.sql` — creates the `prism_db` database and all tables
 4. Import `db/seed.sql` — populates sample products and the default admin account
 
+*(Note: If you need to wipe and reset your database completely, you can import `forceschema.sql` and `forceseed.sql` instead, which contain `DROP IF EXISTS` commands to cleanly overwrite the existing tables).*
+
 #### Option B — Command line
 
 ```
@@ -124,7 +137,7 @@ STRIPE_PUBLIC_KEY=pk_test_YOUR_KEY_HERE
 "C:\xampp\mysql\bin\mysql.exe" -u root < db/seed.sql
 ```
 
-> **Warning:** Only run `seed.sql` once. Running it again will create duplicate products. If you need to re-seed, truncate the `product` and `users` tables first in phpMyAdmin.
+> **Warning:** Only run `seed.sql` once. Running it again will create duplicate products. If you need to re-seed, truncate the `product` and `users` tables first in phpMyAdmin, or run `forceseed.sql` instead.
 
 ---
 
@@ -134,15 +147,19 @@ Visit: `http://localhost/ICT2216_SSD/`
 
 ---
 
-### 1.7 Local Development: Email OTPs
+### 1.7 Local Development: Password Reset & Email OTPs
 
-Since this is a local XAMPP environment without a configured SMTP server, all Email OTPs (like the one generated during the Password Reset flow) are logged directly to the server's error log.
+When users forget their password, they must use an Email OTP to verify their identity (2FA is disabled for password resets). 
 
-**How to find your OTP:**
+PRISM uses **PHPMailer** to send these OTPs. If you have provided valid `SMTP_` variables in your `.env` file, the OTP will be emailed to the user directly. 
+
+If you are developing locally without an SMTP server (i.e. `SMTP_HOST` is left blank), PRISM will silently fallback and log the OTP directly to the local server's Apache error log.
+
+**How to find your local fallback OTP:**
 1. Submit your email on the "Forgot Password" form.
 2. Open your XAMPP Apache error log. Depending on your configuration, this is usually located at:
    `C:\xampp\apache\logs\error.log` (or your OS equivalent).
-3. Scroll to the bottom of the log to find the OTP:
+3. Scroll to the bottom of the log to find the OTP block:
    ```text
    [Mon Oct 24 10:15:30.123456 2026] [php:notice] [pid 1234] [client 127.0.0.1:54321] =========================================
    [Mon Oct 24 10:15:30.123456 2026] [php:notice] [pid 1234] [client 127.0.0.1:54321] PASSWORD RESET OTP FOR test@example.com IS: 123456
@@ -427,7 +444,8 @@ Register a new account through the site for a standard user account.
 | `/brands.php` | Browse phones by brand |
 | `/compare.php` | Side-by-side spec comparison |
 | `/survey.php` | PRISM Match recommendation survey |
-| `/community.php` | Community forum |
+| `/community.php` | Community forum overview |
+| `/thread.php` | View individual community discussion threads |
 | `/profile.php` | User profile (login required) |
 | `/checkout.php` | Checkout (login + cart required) |
 | `/dev.php` | Admin dashboard (admin role required) |
@@ -440,8 +458,10 @@ Log in as `admin@example.com` / `Test1234` and you will be redirected to `dev.ph
 From the admin dashboard you can:
 - **Products** — Create, edit, and delete products
 - **Users** — Search, create, edit, and delete user accounts
+- **2FA Management** — Remove 2FA from any standard user account
 - **Orders** — View all orders and update order status
-- **Support Tickets** — View user support requests and provide replies
+- **Support Tickets** — View user support requests and reply to tickets
+- **Security Logs** — Review system security events and failed login attempts
 
 ---
 
@@ -466,12 +486,14 @@ To enable real payments:
 ICT2216_SSD/
 ├── db/                     # SQL setup files
 │   ├── schema.sql          # Creates database and all tables
-│   └── seed.sql            # Sample products + default admin user
+│   ├── seed.sql            # Sample products + default admin user
+│   ├── forceschema.sql     # Schema recreation (DROP IF EXISTS)
+│   └── forceseed.sql       # Seed recreation (DROP IF EXISTS)
 ├── inc/                    # Reusable PHP partials (nav, cart, modals)
 ├── js/                     # Frontend JavaScript
 ├── css/                    # Stylesheets
 ├── images/                 # Product and brand images
-├── vendor/                 # Composer dependencies (do not edit)
+├── vendor/                 # Composer dependencies (PHPMailer, Stripe, vlucas)
 ├── config/                 # Additional config files
 ├── config.php              # Loads .env and defines constants
 ├── db.php                  # MySQLi singleton connection class
@@ -479,6 +501,8 @@ ICT2216_SSD/
 ├── session_manager.php     # Session start + role-check helpers
 ├── validation_helper.php   # Input validation functions
 ├── devFunctions.php        # Admin CRUD functions
+├── support.php             # Customer support ticketing portal
+├── thread.php              # Community forum thread viewer
 └── README.md               # This file
 ```
 
