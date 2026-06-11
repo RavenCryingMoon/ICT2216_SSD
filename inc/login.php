@@ -36,6 +36,20 @@
         </form>
     </div>
 
+    <!-- Verification Form -->
+    <div id="reset-2fa-container" style="display: none;">
+        <h2>Verify Your Identity</h2>
+        <p>Please enter the OTP sent to your Email. <br><br><a href="support.php" style="color:#007bff; text-decoration:none;">Lost access to your email? Contact Support</a></p>
+        <form id="reset-2fa-form" class="login-form">
+            <label for="reset-2fa-code">Email OTP Code</label>
+            <input type="text" id="reset-2fa-code" name="code" required>
+
+            <button type="submit" class="reset-submit">Verify Code</button>
+
+            <div id="reset-2fa-message"></div>
+        </form>
+    </div>
+
     <!-- Password Reset Form -->
     <div id="reset-password-container" style="display: none;">
         <h2>Reset Password</h2>
@@ -88,11 +102,17 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Redirect based on role
-                        if (data.role === 'admin') {
-                            window.location.href = 'dev.php'; // Redirect admin to dev.php
+                        if (data.require_2fa) {
+                            window.location.href = 'verify_2fa.php';
+                        } else if (data.require_2fa_setup) {
+                            window.location.href = 'setup_2fa.php';
                         } else {
-                            window.location.href = 'index.php'; // Redirect guest to index.php
+                            // Redirect based on role
+                            if (data.role === 'admin') {
+                                window.location.href = 'dev.php'; // Redirect admin to dev.php
+                            } else {
+                                window.location.href = 'index.php'; // Redirect guest to index.php
+                            }
                         }
                     } else {
                         // Display error message
@@ -144,9 +164,9 @@
                         // Set the email in the hidden input field of the reset password form
                         document.getElementById('email').value = document.getElementById('forgot-email').value;
 
-                        // Switch to Reset Password Form
+                        // Switch to Verification Form
                         forgotPasswordContainer.style.display = "none";
-                        resetPasswordContainer.style.display = "block";
+                        document.getElementById('reset-2fa-container').style.display = "block";
                     } else {
                         messageContainer.style.color = "red";
                     }
@@ -154,6 +174,37 @@
                 .catch(error => {
                     console.error('Error:', error);
                     document.getElementById('forgot-password-message').innerHTML = "<p>An error occurred.</p>";
+                });
+        });
+
+        // Handle Reset 2FA Form Submission
+        document.getElementById('reset-2fa-form').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(this);
+
+            fetch('verify_reset_2fa.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    const messageContainer = document.getElementById('reset-2fa-message');
+                    messageContainer.innerHTML = `<p>${data.message}</p>`;
+
+                    if (data.success) {
+                        messageContainer.style.color = "green";
+                        
+                        // Switch to Reset Password Form
+                        document.getElementById('reset-2fa-container').style.display = "none";
+                        resetPasswordContainer.style.display = "block";
+                    } else {
+                        messageContainer.style.color = "red";
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('reset-2fa-message').innerHTML = "<p>An error occurred.</p>";
                 });
         });
 
@@ -174,8 +225,9 @@
 
                     if (data.success) {
                         messageContainer.style.color = "green";
+                        messageContainer.textContent = "Password reset successful! Redirecting...";
                         setTimeout(() => {
-                            window.location.href = 'index.php'; // Redirect to login page after success
+                            window.location.href = 'password_reset_success.php';
                         }, 2000);
                     } else {
                         messageContainer.style.color = "red";

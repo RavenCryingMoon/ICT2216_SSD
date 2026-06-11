@@ -57,6 +57,15 @@ define('DB_PORT', getConfig('DB_PORT', '3306'));
 define('STRIPE_SECRET_KEY', getConfig('STRIPE_SECRET_KEY', ''));
 define('STRIPE_PUBLIC_KEY', getConfig('STRIPE_PUBLIC_KEY', ''));
 
+// ========================
+// SMTP Configuration
+// ========================
+define('SMTP_HOST', getConfig('SMTP_HOST', ''));
+define('SMTP_USER', getConfig('SMTP_USER', ''));
+define('SMTP_PASS', getConfig('SMTP_PASS', ''));
+define('SMTP_PORT', getConfig('SMTP_PORT', '587'));
+define('SMTP_FROM', getConfig('SMTP_FROM', 'noreply@prism.com'));
+
 /**
  * Check if Stripe is properly configured with a valid secret key
  * Returns true only if STRIPE_SECRET_KEY is non-empty AND starts with 'sk_'

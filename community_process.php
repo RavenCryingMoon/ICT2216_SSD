@@ -3,6 +3,7 @@ ob_start();
 header('Content-Type: application/json');
 require_once 'session_manager.php';
 require_once 'db.php';
+require_once 'csrf_helper.php';
 
 $response = ['success' => false, 'message' => ''];
 
@@ -50,6 +51,11 @@ try {
 
     // All write actions require login
     if (!isLoggedIn()) throw new Exception('You must be logged in.');
+    
+    if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+        throw new Exception('Invalid CSRF token.');
+    }
+    
     $user_id = getCurrentUserId();
 
     if ($action === 'create_post') {

@@ -7,6 +7,7 @@ error_log("Starting profile update request");
 
 require_once 'session_manager.php';
 require_once 'db.php';
+require_once 'csrf_helper.php';
 
 // Set strict content type
 header('Content-Type: application/json');
@@ -20,6 +21,11 @@ if (!isLoggedIn()) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+        exit();
+    }
+    
     try {
         $db = Database::getInstance();
         $conn = $db->getConnection();

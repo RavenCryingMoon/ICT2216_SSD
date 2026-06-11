@@ -206,6 +206,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search_orders'])) {
     $searchTerm = $_POST['search_term'] ?? '';
 }
 $orders = getOrders($searchTerm);
+
+// Fetch new modules
+$dashboardMetrics = getDashboardMetrics();
+$auditLogs = getAuditLogs();
+$reviews = getReviews();
+$forumPosts = getForumPosts();
+$surveys = getSurveyResponses();
+$loginAttempts = getLoginAttempts();
+$supportTickets = getSupportTickets();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_2fa'])) {
+    $userId = $_POST['user_id'];
+    removeUser2FA($userId);
+    header("Location: dev.php");
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply_ticket'])) {
+    replyTicket($_POST['ticket_id'], $_POST['admin_reply'], $_POST['status']);
+    header("Location: dev.php#support");
+    exit;
+}
+
+// Handle moderations
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_review'])) {
+    deleteReview($_POST['review_id']);
+    header("Location: dev.php");
+    exit();
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post'])) {
+    deleteForumPost($_POST['post_id']);
+    header("Location: dev.php");
+    exit();
+}
 ?>
 
 <!DOCTYPE html>
@@ -230,16 +264,46 @@ $orders = getOrders($searchTerm);
             <div class="dashboard-container">
                 <aside class="sidebar">
                     <ul>
-                        <li>
-                            <p>Dashboard</p>
-                        </li>
+                        <li><a href="#" data-tab="dashboard-tab">Dashboard Overview</a></li>
                         <li><a href="#" data-tab="products-tab">Products</a></li>
                         <li><a href="#" data-tab="orders-tab">Orders</a></li>
                         <li><a href="#" data-tab="users-tab">Users</a></li>
+                        <li><a href="#" data-tab="reviews-tab">Reviews</a></li>
+                        <li><a href="#" data-tab="forums-tab">Forum Posts</a></li>
+                        <li><a href="#" data-tab="surveys-tab">Surveys</a></li>
+                        <li><a href="#" data-tab="logins-tab">Login Attempts</a></li>
+                        <li><a href="#" data-tab="audit-tab">Audit Logs</a></li>
+                        <li><a href="#" data-tab="support-tab">Support Tickets</a></li>
                     </ul>
                 </aside>
 
                 <div class="main-content">
+                    
+                    <!-- Dashboard Tab -->
+                    <div class="tab-content" id="dashboard-tab">
+                        <header class="page-header">
+                            <h1>Dashboard Overview</h1>
+                        </header>
+                        <section class="products-grid">
+                            <div class="product-card">
+                                <h3>Total Users</h3>
+                                <p class="price"><?= $dashboardMetrics['total_users'] ?></p>
+                            </div>
+                            <div class="product-card">
+                                <h3>Active 2FA Users</h3>
+                                <p class="price"><?= $dashboardMetrics['active_2fa'] ?></p>
+                            </div>
+                            <div class="product-card">
+                                <h3>Total Orders</h3>
+                                <p class="price"><?= $dashboardMetrics['total_orders'] ?></p>
+                            </div>
+                            <div class="product-card">
+                                <h3>Security Events Logged</h3>
+                                <p class="price"><?= $dashboardMetrics['failed_2fa'] ?></p>
+                            </div>
+                        </section>
+                    </div>
+
                     <!-- Products Section -->
                     <div class="tab-content" id="products-tab">
                         <header class="page-header">
@@ -372,6 +436,248 @@ $orders = getOrders($searchTerm);
                                 </table>
                             </div>
                         </section>
+                    </div>
+
+                    <!-- Reviews Section -->
+                    <div class="tab-content" id="reviews-tab">
+                        <header class="page-header">
+                            <h1>Moderation: Reviews</h1>
+                        </header>
+                        <section class="users-section">
+                            <div class="table-responsive">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>User Email</th>
+                                            <th>Product</th>
+                                            <th>Rating</th>
+                                            <th>Review</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($reviews as $rev): ?>
+                                            <tr>
+                                                <td><?= $rev['review_id'] ?></td>
+                                                <td><?= htmlspecialchars($rev['email']) ?></td>
+                                                <td><?= htmlspecialchars($rev['brand'] . ' ' . $rev['model']) ?></td>
+                                                <td><?= $rev['rating'] ?> / 5</td>
+                                                <td><?= htmlspecialchars($rev['title']) ?><br><small><?= htmlspecialchars($rev['body']) ?></small></td>
+                                                <td><?= $rev['created_at'] ?></td>
+                                                <td>
+                                                    <form method="POST" onsubmit="return confirm('Delete this review?');" style="display:inline;">
+                                                        <input type="hidden" name="review_id" value="<?= $rev['review_id'] ?>">
+                                                        <button type="submit" name="delete_review" class="delete-btn">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Forums Section -->
+                    <div class="tab-content" id="forums-tab">
+                        <header class="page-header">
+                            <h1>Moderation: Forum Posts</h1>
+                        </header>
+                        <section class="users-section">
+                            <div class="table-responsive">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>User Email</th>
+                                            <th>Category</th>
+                                            <th>Title</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($forumPosts as $post): ?>
+                                            <tr>
+                                                <td><?= $post['post_id'] ?></td>
+                                                <td><?= htmlspecialchars($post['email']) ?></td>
+                                                <td><?= htmlspecialchars($post['category']) ?></td>
+                                                <td><?= htmlspecialchars($post['title']) ?></td>
+                                                <td><?= $post['created_at'] ?></td>
+                                                <td>
+                                                    <form method="POST" onsubmit="return confirm('Delete this post?');" style="display:inline;">
+                                                        <input type="hidden" name="post_id" value="<?= $post['post_id'] ?>">
+                                                        <button type="submit" name="delete_forum_post" class="delete-btn">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Surveys Section -->
+                    <div class="tab-content" id="surveys-tab">
+                        <header class="page-header">
+                            <h1>Survey Responses</h1>
+                        </header>
+                        <section class="users-section">
+                            <div class="table-responsive">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>User Email</th>
+                                            <th>Usage</th>
+                                            <th>Budget</th>
+                                            <th>Priority</th>
+                                            <th>Suggestion</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($surveys as $surv): ?>
+                                            <tr>
+                                                <td><?= $surv['survey_id'] ?></td>
+                                                <td><?= htmlspecialchars($surv['email'] ?? 'Guest') ?></td>
+                                                <td><?= htmlspecialchars($surv['usage_type']) ?></td>
+                                                <td><?= htmlspecialchars($surv['budget']) ?></td>
+                                                <td><?= htmlspecialchars($surv['priority']) ?></td>
+                                                <td><?= htmlspecialchars($surv['suggestions']) ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Audit Logs Section -->
+                    <div class="tab-content" id="audit-tab">
+                        <header class="page-header">
+                            <h1>Audit Logs (AAA Accounting)</h1>
+                        </header>
+                        <section class="users-section">
+                            <div class="table-responsive">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Log ID</th>
+                                            <th>Admin Email</th>
+                                            <th>Action</th>
+                                            <th>Target</th>
+                                            <th>IP Address</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($auditLogs as $log): ?>
+                                            <tr>
+                                                <td><?= $log['log_id'] ?></td>
+                                                <td><?= htmlspecialchars($log['admin_email'] ?? 'System/Deleted') ?></td>
+                                                <td><?= htmlspecialchars($log['action']) ?></td>
+                                                <td><?= htmlspecialchars($log['target_table']) ?> ID: <?= htmlspecialchars($log['target_id'] ?? 'N/A') ?></td>
+                                                <td><?= htmlspecialchars($log['ip_address']) ?></td>
+                                                <td><?= $log['created_at'] ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Login Attempts Section -->
+                    <div class="tab-content" id="logins-tab">
+                        <header class="page-header">
+                            <h1>Login Attempts</h1>
+                        </header>
+                        <section class="users-section">
+                            <div class="table-responsive">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Log ID</th>
+                                            <th>Target User</th>
+                                            <th>Action</th>
+                                            <th>Details</th>
+                                            <th>IP Address</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($loginAttempts as $log): ?>
+                                            <tr>
+                                                <td><?= $log['log_id'] ?></td>
+                                                <td><?= htmlspecialchars($log['target_email'] ?? 'Unknown/Not found') ?></td>
+                                                <td>
+                                                    <span style="color: <?= strpos($log['action'], 'success') !== false ? '#00e68a' : '#d42323' ?>;">
+                                                        <?= htmlspecialchars($log['action']) ?>
+                                                    </span>
+                                                </td>
+                                                <td><?= htmlspecialchars($log['details']) ?></td>
+                                                <td><?= htmlspecialchars($log['ip_address']) ?></td>
+                                                <td><?= $log['created_at'] ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Support Tickets Tab -->
+                    <div id="support-tab" class="tab-content">
+                        <header class="page-header">
+                            <h1>Support Tickets</h1>
+                        </header>
+                        <div class="table-responsive">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket ID</th>
+                                        <th>Email</th>
+                                        <th>Subject</th>
+                                        <th>Message</th>
+                                        <th>Status</th>
+                                        <th>Created At</th>
+                                        <th>Admin Reply</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($supportTickets as $ticket): ?>
+                                        <tr>
+                                            <td><?= htmlspecialchars($ticket['ticket_id']) ?></td>
+                                            <td><?= htmlspecialchars($ticket['email']) ?></td>
+                                            <td><?= htmlspecialchars($ticket['subject']) ?></td>
+                                            <td><?= nl2br(htmlspecialchars($ticket['message'])) ?></td>
+                                            <td><?= htmlspecialchars($ticket['status']) ?></td>
+                                            <td><?= htmlspecialchars($ticket['created_at']) ?></td>
+                                            <td><?= nl2br(htmlspecialchars($ticket['admin_reply'] ?? '')) ?></td>
+                                            <td>
+                                                <?php if ($ticket['status'] === 'Open'): ?>
+                                                    <form method="POST" style="display:inline;">
+                                                        <input type="hidden" name="ticket_id" value="<?= $ticket['ticket_id'] ?>">
+                                                        <textarea name="admin_reply" placeholder="Write reply..." required style="width:100%; margin-bottom:5px;"></textarea>
+                                                        <select name="status" style="width:100%; margin-bottom:5px;">
+                                                            <option value="Resolved">Resolved</option>
+                                                            <option value="Open">Leave Open</option>
+                                                        </select>
+                                                        <button type="submit" name="reply_ticket" class="update-btn" style="width:100%;">Reply</button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <em>Resolved</em>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
