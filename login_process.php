@@ -10,6 +10,16 @@ require_once "validation_helper.php";
 
 $response = ["success" => false, "message" => ""]; // Initialize response array
 
+// Rate Limiting Check
+if (isset($_SESSION['login_attempts']) && $_SESSION['login_attempts'] >= 5) {
+    if (time() - $_SESSION['last_login_attempt'] < 900) { // 15 minutes lockout
+        $response["message"] = "Too many login attempts. Please try again later.";
+        echo json_encode($response);
+        exit();
+    }
+    $_SESSION['login_attempts'] = 0;
+}
+
 // Helper function to sanitize input
 function sanitize_input($data)
 {
@@ -65,6 +75,15 @@ try {
 
     // Check if user exists
     if ($result->num_rows === 0) {
+        $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+        $logStmt = $conn->prepare("INSERT INTO audit_logs (admin_id, action, target_table, target_id, details, ip_address) VALUES (NULL, 'login_failed', 'users', NULL, ?, ?)");
+        if ($logStmt) {
+            $details = "Failed login: user not found ($email)";
+            $logStmt->bind_param("ss", $details, $ip);
+            $logStmt->execute();
+            $logStmt->close();
+        }
+        
         $response["message"] = "Wrong email or password.";
         echo json_encode($response);
         exit();
@@ -78,19 +97,81 @@ try {
 
     // Verify password
     if (!password_verify($pwd, $db_password)) {
+        $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
+        $_SESSION['last_login_attempt'] = time();
+        
+        $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+        $logStmt = $conn->prepare("INSERT INTO audit_logs (admin_id, action, target_table, target_id, details, ip_address) VALUES (NULL, 'login_failed', 'users', ?, 'Failed password attempt', ?)");
+        if ($logStmt) {
+            $logStmt->bind_param("is", $id, $ip);
+            $logStmt->execute();
+            $logStmt->close();
+        }
+
         $response["message"] = "Wrong email or password.";
         echo json_encode($response);
         exit();
     }
 
-    // If login is successful, start session and store user role
-    $_SESSION["user_id"] = $id;
-    $_SESSION["user_email"] = $db_email;
-    $_SESSION["user_role"] = $role; // Store the role in the session
+    $_SESSION['login_attempts'] = 0;
 
-    $response["success"] = true;
-    $response["message"] = "Login successful!";
-    $response["role"] = $role; // Include the role in the response for frontend use
+    // Check if 2FA is enabled
+    $stmt2fa = $conn->prepare("SELECT is_enabled FROM user_2fa WHERE user_id = ?");
+    $has2fa = false;
+    if ($stmt2fa) {
+        $stmt2fa->bind_param("i", $id);
+        $stmt2fa->execute();
+        $res2fa = $stmt2fa->get_result();
+        if ($res2fa->num_rows > 0) {
+            $row2fa = $res2fa->fetch_assoc();
+            if ($row2fa['is_enabled']) {
+                $has2fa = true;
+            }
+        }
+        $stmt2fa->close();
+    }
+
+    if ($has2fa) {
+        $_SESSION['2fa_pending'] = true;
+        $_SESSION['2fa_user_id'] = $id;
+        $_SESSION['2fa_user_email'] = $db_email;
+        $_SESSION['2fa_user_role'] = $role;
+        
+        $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+        $logStmt = $conn->prepare("INSERT INTO audit_logs (admin_id, action, target_table, target_id, details, ip_address) VALUES (NULL, 'login_success', 'users', ?, 'Password verified (pending 2FA)', ?)");
+        if ($logStmt) {
+            $logStmt->bind_param("is", $id, $ip);
+            $logStmt->execute();
+            $logStmt->close();
+        }
+        
+        $response["success"] = true;
+        $response["require_2fa"] = true;
+        $response["message"] = "2FA required.";
+        $stmt->close();
+        echo json_encode($response);
+        exit();
+    } else {
+        // Mandatory 2FA Setup
+        $_SESSION['2fa_setup_pending'] = $id;
+        $_SESSION['2fa_user_email'] = $db_email;
+        $_SESSION['2fa_user_role'] = $role;
+        
+        $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+        $logStmt = $conn->prepare("INSERT INTO audit_logs (admin_id, action, target_table, target_id, details, ip_address) VALUES (NULL, 'login_success', 'users', ?, 'Password verified (pending 2FA setup)', ?)");
+        if ($logStmt) {
+            $logStmt->bind_param("is", $id, $ip);
+            $logStmt->execute();
+            $logStmt->close();
+        }
+        
+        $response["success"] = true;
+        $response["require_2fa_setup"] = true;
+        $response["message"] = "2FA setup required.";
+        $stmt->close();
+        echo json_encode($response);
+        exit();
+    }
 
     // Close statement only (connection is singleton-managed)
     $stmt->close();

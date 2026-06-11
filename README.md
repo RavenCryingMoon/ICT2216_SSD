@@ -100,9 +100,11 @@ STRIPE_SECRET_KEY=sk_test_YOUR_KEY_HERE
 STRIPE_PUBLIC_KEY=pk_test_YOUR_KEY_HERE
 ```
 
-> **Note:** If you have no Stripe keys yet, leave them blank. Stripe-dependent pages (payment, webhook) will not work, but all other pages will.
+> **How Configuration Works (`.env` vs `config.php`)**: PRISM uses `config.php` to safely load variables from `.env` using `vlucas/phpdotenv`. `config.php` parses the `.env` file and defines PHP constants for the app to use. The hardcoded values you see in `config.php` (like `'root'`) are strictly **local development fallbacks** used only if the `.env` file is missing or a key is omitted.
+> 
+> **Security Rule**: Always store your real, secure credentials in `.env`. The `.env` file is untracked by Git (via `.gitignore`) to prevent secret leaks, whereas `config.php` is tracked in version control and only contains non-sensitive default placeholders.
 
-> **Security:** Never commit `.env` to version control. It is already listed in `.gitignore`.
+> **Note:** If you have no Stripe keys yet, leave them blank. Stripe-dependent pages (payment, webhook) will not work, but all other pages will.
 
 ---
 
@@ -129,6 +131,24 @@ STRIPE_PUBLIC_KEY=pk_test_YOUR_KEY_HERE
 ### 1.6 Open the Site
 
 Visit: `http://localhost/ICT2216_SSD/`
+
+---
+
+### 1.7 Local Development: Email OTPs
+
+Since this is a local XAMPP environment without a configured SMTP server, all Email OTPs (like the one generated during the Password Reset flow) are logged directly to the server's error log.
+
+**How to find your OTP:**
+1. Submit your email on the "Forgot Password" form.
+2. Open your XAMPP Apache error log. Depending on your configuration, this is usually located at:
+   `C:\xampp\apache\logs\error.log` (or your OS equivalent).
+3. Scroll to the bottom of the log to find the OTP:
+   ```text
+   [Mon Oct 24 10:15:30.123456 2026] [php:notice] [pid 1234] [client 127.0.0.1:54321] =========================================
+   [Mon Oct 24 10:15:30.123456 2026] [php:notice] [pid 1234] [client 127.0.0.1:54321] PASSWORD RESET OTP FOR test@example.com IS: 123456
+   [Mon Oct 24 10:15:30.123456 2026] [php:notice] [pid 1234] [client 127.0.0.1:54321] =========================================
+   ```
+4. Enter this 6-digit code on the reset verification page.
 
 ---
 
@@ -222,7 +242,15 @@ DB_PORT=3306
 
 STRIPE_SECRET_KEY=sk_live_YOUR_KEY
 STRIPE_PUBLIC_KEY=pk_live_YOUR_KEY
+
+SMTP_HOST=smtp.gmail.com
+SMTP_USER=your_email@gmail.com
+SMTP_PASS=your_gmail_app_password
+SMTP_PORT=587
+SMTP_FROM=noreply@prism.com
 ```
+
+> **Email Note:** To send real emails for OTPs, you MUST configure the `SMTP_` variables above. If you use Gmail, generate an **App Password** from your Google Account settings and use it as your `SMTP_PASS`. If `SMTP_HOST` is left blank, OTPs will silently fall back to `/var/log/apache2/prism_error.log` instead of sending real emails.
 
 Set correct ownership and permissions so only Apache can read the file:
 
@@ -403,6 +431,7 @@ Register a new account through the site for a standard user account.
 | `/profile.php` | User profile (login required) |
 | `/checkout.php` | Checkout (login + cart required) |
 | `/dev.php` | Admin dashboard (admin role required) |
+| `/support.php` | Submit & Check Customer Support Tickets |
 
 ### Admin Dashboard
 
@@ -412,6 +441,7 @@ From the admin dashboard you can:
 - **Products** — Create, edit, and delete products
 - **Users** — Search, create, edit, and delete user accounts
 - **Orders** — View all orders and update order status
+- **Support Tickets** — View user support requests and provide replies
 
 ---
 

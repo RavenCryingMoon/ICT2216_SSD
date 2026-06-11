@@ -1,5 +1,6 @@
 <?php
 require_once "session_manager.php";
+require_once "csrf_helper.php";
 ini_set("display_errors", 1);
 ini_set("display_startup_errors", 1);
 error_reporting(E_ALL);
@@ -119,6 +120,7 @@ $spec = json_decode($product["specs"]);
                         <div class="write-review">
                             <h3>Write a Review</h3>
                             <form id="review-form">
+                                <?php echo getCsrfTokenField(); ?>
                                 <div class="review-form-field">
                                     <label for="review-rating">Rating (1&ndash;5)</label>
                                     <input type="number" id="review-rating" name="rating"
@@ -216,6 +218,7 @@ $spec = json_decode($product["specs"]);
                 var rating = parseInt(formEl.querySelector('[name="rating"]').value, 10);
                 var title  = formEl.querySelector('[name="title"]').value.trim();
                 var body   = formEl.querySelector('[name="body"]').value.trim();
+                var token  = formEl.querySelector('[name="csrf_token"]').value;
 
                 var fd = new FormData();
                 fd.append('action',     'create_review');
@@ -223,6 +226,7 @@ $spec = json_decode($product["specs"]);
                 fd.append('rating',     rating);
                 fd.append('title',      title);
                 fd.append('body',       body);
+                fd.append('csrf_token', token);
 
                 fetch('review_process.php', { method: 'POST', body: fd })
                     .then(function (res) { return res.json(); })

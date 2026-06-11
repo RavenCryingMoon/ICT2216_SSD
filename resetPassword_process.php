@@ -8,12 +8,19 @@ require_once "validation_helper.php";
 require_once "db.php";
 
 try {
+    require_once "session_manager.php";
+    
+    // Check authorization flag
+    if (!isset($_SESSION['reset_authorized_email'])) {
+        throw new Exception("Unauthorized reset attempt. Please complete 2FA verification.");
+    }
+    
     // Validate input existence
-    if (!isset($_POST['new-password'], $_POST['confirm-password'], $_POST['email'])) {
+    if (!isset($_POST['new-password'], $_POST['confirm-password'])) {
         throw new Exception("All fields are required.");
     }
 
-    $email = validateEmail($_POST['email']);
+    $email = $_SESSION['reset_authorized_email'];
     $newPassword = $_POST['new-password'];
     $confirmPassword = $_POST['confirm-password'];
 
@@ -58,6 +65,8 @@ try {
     }
 
     // Success
+    unset($_SESSION['reset_authorized_email']);
+    
     echo json_encode([
         "success" => true,
         "message" => "Password has been reset successfully."

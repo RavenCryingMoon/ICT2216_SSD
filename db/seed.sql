@@ -81,14 +81,36 @@ INSERT INTO product (brand, model, price, image_url, specs, colour, capacity) VA
 
 
 -- ============================================================
--- Default admin user (password: Test1234)
--- Run once only. Will error if email already exists.
+-- Mock Users (password for all: Test1234)
 -- ============================================================
-INSERT INTO users (first_name, last_name, email, password, role)
-VALUES (
-    'Admin',
-    'User',
-    'admin@example.com',
-    '$2y$10$ELtrcx3gqksd/vjLMA0ItuG/Tv0O/fINmh/QQcRusishAH5ASA1S6',
-    'admin'
-);
+INSERT IGNORE INTO users (first_name, last_name, email, password, role) VALUES 
+('Admin', 'User', 'admin@example.com', '$2y$10$ELtrcx3gqksd/vjLMA0ItuG/Tv0O/fINmh/QQcRusishAH5ASA1S6', 'admin'),
+('Jane', 'Doe', 'jane@example.com', '$2y$10$ELtrcx3gqksd/vjLMA0ItuG/Tv0O/fINmh/QQcRusishAH5ASA1S6', 'user'),
+('John', 'Smith', 'john@example.com', '$2y$10$ELtrcx3gqksd/vjLMA0ItuG/Tv0O/fINmh/QQcRusishAH5ASA1S6', 'user'),
+('Sarah', 'Tech', 'sarah@example.com', '$2y$10$ELtrcx3gqksd/vjLMA0ItuG/Tv0O/fINmh/QQcRusishAH5ASA1S6', 'user');
+
+-- ============================================================
+-- Mock Forum Posts & Replies
+-- ============================================================
+INSERT INTO forum_posts (user_id, category, title, body, created_at) VALUES
+((SELECT user_id FROM users WHERE email='jane@example.com'), 'Camera Labs', 'Galaxy S24 Ultra vs iPhone 16 Pro Camera Test', 'I took both phones on a hiking trip. The 5x periscope on the Samsung is unmatched for wildlife, but the iPhone video is still so much smoother. What do you all think?', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+((SELECT user_id FROM users WHERE email='john@example.com'), 'Battery and Performance', 'Battery drain after latest Android update', 'Anyone else noticing weird battery drain on the Pixel 8 Pro since the last patch? Mine drops 15% overnight now.', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+((SELECT user_id FROM users WHERE email='sarah@example.com'), 'Everyday Essentials', 'Best durable case for construction workers?', 'Need something that can survive a 10ft drop onto concrete. OtterBox or UAG?', DATE_SUB(NOW(), INTERVAL 10 DAY));
+
+INSERT INTO forum_replies (post_id, user_id, body, created_at) VALUES
+((SELECT post_id FROM forum_posts WHERE title LIKE 'Galaxy S24%'), (SELECT user_id FROM users WHERE email='john@example.com'), 'I agree! The zoom is crazy good. But I stick to iPhone for my vlog.', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+((SELECT post_id FROM forum_posts WHERE title LIKE 'Battery drain%'), (SELECT user_id FROM users WHERE email='jane@example.com'), 'Try clearing the cache for Google Play Services. Fixed it for me.', DATE_SUB(NOW(), INTERVAL 4 DAY));
+
+-- ============================================================
+-- Mock Reviews
+-- ============================================================
+INSERT INTO reviews (user_id, product_id, rating, title, body, created_at) VALUES
+((SELECT user_id FROM users WHERE email='jane@example.com'), (SELECT product_id FROM product WHERE model='Galaxy S24 Ultra' LIMIT 1), 5, 'Absolute beast of a phone', 'The battery life is amazing and the camera zoom lets me take moon shots. Highly recommend!', DATE_SUB(NOW(), INTERVAL 3 DAY)),
+((SELECT user_id FROM users WHERE email='john@example.com'), (SELECT product_id FROM product WHERE model='iPhone 15 Pro' LIMIT 1), 4, 'Great ecosystem', 'Upgraded from an older iPhone. The titanium feels super light. Just wish it charged faster.', DATE_SUB(NOW(), INTERVAL 7 DAY));
+
+-- ============================================================
+-- Mock Survey Responses
+-- ============================================================
+INSERT INTO survey_responses (user_id, usage_type, budget, priority, os_preference, headline, suggestions) VALUES
+((SELECT user_id FROM users WHERE email='jane@example.com'), 'Power User', '$1000+', 'Camera', 'Android', 'You need a flagship Android', '{"device": "Galaxy S24 Ultra", "reason": "Best camera"}'),
+((SELECT user_id FROM users WHERE email='john@example.com'), 'Casual', '$500-$800', 'Battery', 'iOS', 'Stick to the basics', '{"device": "iPhone 15", "reason": "Reliable"}');

@@ -4,6 +4,7 @@ ini_set('display_errors', 1);
 
 require_once "session_manager.php";
 require_once "db.php";
+require_once "csrf_helper.php";
 
 if (!isLoggedIn()) {
     header('Location: index.php');
@@ -61,7 +62,13 @@ try {
     $user[$field] = $user[$field] ?? '';
     }
 
-    $stmt->close();
+    // Check 2FA status
+    $stmt2fa = $conn->prepare("SELECT is_enabled FROM user_2fa WHERE user_id = ?");
+    $stmt2fa->bind_param("i", $userId);
+    $stmt2fa->execute();
+    $res2fa = $stmt2fa->get_result();
+    $is2FAEnabled = ($res2fa->num_rows > 0 && $res2fa->fetch_assoc()['is_enabled']);
+    $stmt2fa->close();
 
     // Debug user data
     error_log('User data: ' . print_r($user, true));
@@ -98,6 +105,7 @@ try {
                 <div class="profile-card">
                     <form id="profileForm" aria-labelledby="profile-title">
                         <h1 id="profile-title"style="color: white;">Profile</h1>
+                        <?php echo getCsrfTokenField(); ?>
                         <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($user['user_id']); ?>">
 
                         <label for="firstName">First Name:</label>
@@ -146,6 +154,18 @@ try {
                             <button type="submit" id="saveButton" class="create-btn hidden">Save</button>
                         </div>
                     </form>
+                </div>
+                
+                <div class="profile-card" style="margin-top: 20px;">
+                    <h2 style="color: white;">Security Settings</h2>
+                    <p style="color: white; margin-bottom: 15px;">Two-Factor Authentication (2FA) adds an extra layer of security to your account.</p>
+                    <?php if ($is2FAEnabled): ?>
+                        <p style="color: #4CAF50; font-weight: bold; margin-bottom: 15px;">✓ 2FA is currently ENABLED</p>
+                        <p style="color: white; font-size: 0.9em;">2FA is mandatory and cannot be disabled.</p>
+                    <?php else: ?>
+                        <p style="color: #f44336; font-weight: bold; margin-bottom: 15px;">✗ 2FA is currently DISABLED</p>
+                        <button type="button" class="create-btn" onclick="window.location.href='setup_2fa.php'">Enable 2FA</button>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
