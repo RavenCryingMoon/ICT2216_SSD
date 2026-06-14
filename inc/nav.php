@@ -45,6 +45,7 @@ if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
           </div>
           <a href="compare.php" class="nav-link">Compare</a>
           <a href="community.php" class="nav-link">Community</a>
+          <a href="forum.php" class="nav-link">Forum</a>
           <a href="survey.php" class="nav-link">Survey</a>
           <a href="about.php" class="nav-link">About</a>
           <a href="support.php" class="nav-link">Support</a>
@@ -92,6 +93,7 @@ if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
         </div>
         <a href="compare.php" class="nav-link">Compare</a>
         <a href="community.php" class="nav-link">Community</a>
+        <a href="forum.php" class="nav-link">Forum</a>
         <a href="survey.php" class="nav-link">Survey</a>
         <a href="about.php" class="nav-link">About</a>
         <a href="support.php" class="nav-link">Support</a>
@@ -113,5 +115,3 @@ if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
     </div>
   </div>
 </nav>
-
-
