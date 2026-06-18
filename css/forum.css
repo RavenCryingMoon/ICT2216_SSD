@@ -26,7 +26,8 @@
         border: 1px solid var(--color-border, #d4d1ca);
         border-radius: var(--radius-full, 9999px);
         font-size: var(--text-xs);
-        background: transparent;
+        background: var(--color-primary, #838383);
+        color: #fff;
         cursor: pointer;
         transition: background var(--transition), color var(--transition);
     }
