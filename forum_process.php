@@ -1,0 +1,170 @@
+<?php
+ob_start();
+header('Content-Type: application/json');
+
+require_once 'session_manager.php';
+require_once 'db.php';
+require_once 'csrf_helper.php';
+
+$response = ['success' => false, 'message' => ''];
+
+try {
+    $db = Database::getInstance()->getConnection();
+    $action = $_POST['action'] ?? $_GET['action'] ?? '';
+
+    // ── GET: fetch posts ────────────────────────────────────────────────────
+    if ($action === 'getposts') {
+        $category = $_GET['category'] ?? '';
+        if ($category !== '') {
+            $stmt = $db->prepare("
+                SELECT fp.post_id, fp.title, fp.body, fp.category, fp.created_at,
+                       CONCAT(u.first_name,' ',u.last_name) AS author,
+                       (SELECT COUNT(*) FROM forum_replies fr WHERE fr.post_id = fp.post_id) AS replycount
+                FROM forum_posts fp
+                JOIN users u ON fp.user_id = u.user_id
+                WHERE fp.category = ?
+                ORDER BY fp.created_at DESC LIMIT 50
+            ");
+            $stmt->bind_param('s', $category);
+        } else {
+            $stmt = $db->prepare("
+                SELECT fp.post_id, fp.title, fp.body, fp.category, fp.created_at,
+                       CONCAT(u.first_name,' ',u.last_name) AS author,
+                       (SELECT COUNT(*) FROM forum_replies fr WHERE fr.post_id = fp.post_id) AS replycount
+                FROM forum_posts fp
+                JOIN users u ON fp.user_id = u.user_id
+                ORDER BY fp.created_at DESC LIMIT 50
+            ");
+        }
+        $stmt->execute();
+        $posts = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        ob_end_clean();
+        echo json_encode(['success' => true, 'posts' => $posts]);
+        exit;
+    }
+
+    // ── GET: fetch replies ──────────────────────────────────────────────────
+    if ($action === 'getreplies') {
+        $postId = intval($_GET['post_id'] ?? 0);
+        if ($postId <= 0) throw new Exception('Invalid post ID.');
+        $stmt = $db->prepare("
+            SELECT fr.reply_id, fr.body, fr.created_at,
+                   CONCAT(u.first_name,' ',u.last_name) AS author
+            FROM forum_replies fr
+            JOIN users u ON fr.user_id = u.user_id
+            WHERE fr.post_id = ?
+            ORDER BY fr.created_at ASC
+        ");
+        $stmt->bind_param('i', $postId);
+        $stmt->execute();
+        $replies = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        ob_end_clean();
+        echo json_encode(['success' => true, 'replies' => $replies]);
+        exit;
+    }
+
+    // ── All write actions require authentication ────────────────────────────
+    if (!isLoggedIn()) throw new Exception('You must be logged in.');
+    if (!validateCsrfToken($_POST['csrf_token'] ?? '')) throw new Exception('Invalid CSRF token.');
+
+    $userId = getCurrentUserId();
+
+    // ── CREATE POST ──────────────────────────────────────────────────────────
+    if ($action === 'createpost') {
+        $title    = trim($_POST['title']    ?? '');
+        $body     = trim($_POST['body']     ?? '');
+        $category = trim($_POST['category'] ?? 'General');
+
+        if (strlen($title) < 3 || strlen($title) > 255)
+            throw new Exception('Title must be 3–255 characters.');
+        if (strlen($body) < 5)
+            throw new Exception('Post body is too short.');
+
+        $allowed = ['Camera Labs','Battery and Performance','Creators and Productivity','Everyday Essentials','General'];
+        if (!in_array($category, $allowed)) $category = 'General';
+
+        $title    = htmlspecialchars(strip_tags($title));
+        $body     = htmlspecialchars(strip_tags($body));
+        $category = htmlspecialchars(strip_tags($category));
+
+        $stmt = $db->prepare('INSERT INTO forum_posts (user_id, category, title, body) VALUES (?,?,?,?)');
+        $stmt->bind_param('isss', $userId, $category, $title, $body);
+        $stmt->execute();
+        $newId = $db->insert_id;
+
+        $response = ['success' => true, 'message' => 'Post created.', 'post_id' => $newId];
+
+    // ── DELETE POST ──────────────────────────────────────────────────────────
+    } elseif ($action === 'deletepost') {
+        $postId = intval($_POST['post_id'] ?? 0);
+        if ($postId <= 0) throw new Exception('Invalid post.');
+
+        // Verify ownership
+        $check = $db->prepare('SELECT user_id FROM forum_posts WHERE post_id = ?');
+        $check->bind_param('i', $postId);
+        $check->execute();
+        $row = $check->get_result()->fetch_assoc();
+        if (!$row) throw new Exception('Post not found.');
+        if ((int)$row['user_id'] !== (int)$userId) throw new Exception('You can only delete your own posts.');
+
+        // Delete replies first (FK safety)
+        $delReplies = $db->prepare('DELETE FROM forum_replies WHERE post_id = ?');
+        $delReplies->bind_param('i', $postId);
+        $delReplies->execute();
+
+        $delPost = $db->prepare('DELETE FROM forum_posts WHERE post_id = ? AND user_id = ?');
+        $delPost->bind_param('ii', $postId, $userId);
+        $delPost->execute();
+
+        $response = ['success' => true, 'message' => 'Post deleted.'];
+
+    // ── CREATE REPLY ─────────────────────────────────────────────────────────
+    } elseif ($action === 'createreply') {
+        $postId = intval($_POST['post_id'] ?? 0);
+        $body   = trim($_POST['body'] ?? '');
+
+        if ($postId <= 0) throw new Exception('Invalid post.');
+        if (strlen($body) < 2) throw new Exception('Reply is too short.');
+
+        // Verify post exists
+        $chk = $db->prepare('SELECT post_id FROM forum_posts WHERE post_id = ?');
+        $chk->bind_param('i', $postId);
+        $chk->execute();
+        if (!$chk->get_result()->fetch_assoc()) throw new Exception('Post not found.');
+
+        $body = htmlspecialchars(strip_tags($body));
+
+        $stmt = $db->prepare('INSERT INTO forum_replies (post_id, user_id, body) VALUES (?,?,?)');
+        $stmt->bind_param('iis', $postId, $userId, $body);
+        $stmt->execute();
+        $replyId = $db->insert_id;
+
+        // Return author name for instant DOM injection
+        $authorStmt = $db->prepare('SELECT CONCAT(first_name," ",last_name) AS author FROM users WHERE user_id = ?');
+        $authorStmt->bind_param('i', $userId);
+        $authorStmt->execute();
+        $authorRow = $authorStmt->get_result()->fetch_assoc();
+
+        $response = [
+            'success' => true,
+            'message' => 'Reply posted.',
+            'reply'   => [
+                'reply_id'   => $replyId,
+                'body'       => $body,
+                'author'     => $authorRow['author'] ?? 'You',
+                'created_at' => date('Y-m-d H:i:s'),
+            ]
+        ];
+
+    } else {
+        throw new Exception('Unknown action.');
+    }
+
+} catch (Exception $e) {
+    $response['message'] = $e->getMessage();
+}
+
+ob_end_clean();
+echo json_encode($response);
+
+?>
