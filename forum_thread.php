@@ -4,23 +4,30 @@ require_once 'db.php';
 require_once 'csrf_helper.php';
 
 $db = Database::getInstance()->getConnection();
-$postId = intval($_GET['id'] ?? 0);
-if ($postId <= 0) { header('Location: forum.php'); exit; }
 
-// Fetch the post
+// Accept only a 32-char lowercase hex public_id — never expose the internal post_id
+$publicId = strtolower(trim($_GET['id'] ?? ''));
+if (!ctype_xdigit($publicId) || strlen($publicId) !== 32) {
+    header('Location: forum.php'); exit;
+}
+
+// Fetch the post using the public identifier
 $stmt = $db->prepare("
     SELECT fp.post_id, fp.title, fp.body, fp.category, fp.created_at,
            CONCAT(u.first_name, ' ', u.last_name) AS author,
            u.user_id AS author_id
     FROM forum_posts fp
     JOIN users u ON fp.user_id = u.user_id
-    WHERE fp.post_id = ?
+    WHERE fp.public_id = ?
 ");
-$stmt->bind_param('i', $postId);
+$stmt->bind_param('s', $publicId);
 $stmt->execute();
 $post = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 if (!$post) { header('Location: forum.php'); exit; }
+
+// Resolve internal post_id for replies query — never sent to the client
+$internalPostId = (int)$post['post_id'];
 
 // Fetch replies
 $rstmt = $db->prepare("
@@ -32,7 +39,7 @@ $rstmt = $db->prepare("
     WHERE fr.post_id = ?
     ORDER BY fr.created_at ASC
 ");
-$rstmt->bind_param('i', $postId);
+$rstmt->bind_param('i', $internalPostId);
 $rstmt->execute();
 $replies = $rstmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $rstmt->close();
@@ -49,6 +56,8 @@ $currentUser = $_SESSION['user_id'] ?? null;
 </head>
 <body>
     <?php include 'inc/nav.php'; ?>
+    <?php include 'inc/login.php'; ?>
+    <?php include 'inc/register.php'; ?>
 
     <main class="thread-page">
         <nav class="breadcrumb" aria-label="breadcrumb">
@@ -66,7 +75,6 @@ $currentUser = $_SESSION['user_id'] ?? null;
             <div class="op-body"><?= htmlspecialchars($post['body']) ?></div>
             <?php if ($currentUser && $currentUser == $post['author_id']): ?>
                 <button class="op-delete-btn"
-                        data-postid="<?= (int)$post['post_id'] ?>"
                         data-csrf="<?= htmlspecialchars(generateCsrfToken()) ?>">
                     Delete Thread
                 </button>
@@ -102,14 +110,18 @@ $currentUser = $_SESSION['user_id'] ?? null;
             <?php if ($currentUser): ?>
                 <form class="forum-form" id="replyForm">
                     <?= getCsrfTokenField() ?>
-                    <input type="hidden" name="post_id" value="<?= (int)$post['post_id'] ?>">
                     <textarea name="body" placeholder="Write your reply…" required maxlength="2000"></textarea>
                     <button type="submit" class="btn-primary-forum">Post Reply</button>
                     <div class="form-message" id="replyResult"></div>
                 </form>
             <?php else: ?>
                 <div class="auth-prompt">
-                    <p><a href="login.php">Log in</a> or <a href="register.php">register</a> to leave a reply.</p>
+                    <p>
+                        <button class="login-btn auth-inline-btn">Log in</button>
+                        or
+                        <button class="register-btn auth-inline-btn">Register</button>
+                        to leave a reply.
+                    </p>
                 </div>
             <?php endif; ?>
         </section>

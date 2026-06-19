@@ -21,6 +21,7 @@
 /* OP post */
 .op-card {
     background: var(--color-surface, #f9f8f5);
+    color: var(--color-text, #28251d);
     border: 1px solid oklch(from var(--color-text, #28251d) l c h / 0.10);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
@@ -29,8 +30,8 @@
 .op-meta { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
 .post-category {
     font-size: var(--text-xs); padding: 2px var(--space-2);
-    background: var(--color-primary-highlight, #cedcd8);
-    color: var(--color-primary, #01696f);
+    background: var(--color-primary, #01696f);
+    color: #fff;
     border-radius: 9999px; font-weight: 600;
 }
 .op-author { font-size: var(--text-xs); color: var(--color-text-muted, #7a7974); }
@@ -99,6 +100,13 @@
 
 .auth-prompt { text-align: center; padding: var(--space-6); background: var(--color-surface, #f9f8f5); border-radius: var(--radius-lg); border: 1px dashed var(--color-border, #d4d1ca); color: var(--color-text-muted, #7a7974); }
 .auth-prompt a { color: var(--color-primary, #01696f); font-weight: 600; }
+.auth-inline-btn {
+    background: none; border: none; padding: 0;
+    color: var(--color-primary, #01696f); font-weight: 600;
+    font-size: inherit; cursor: pointer; text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.auth-inline-btn:hover { color: var(--color-primary-hover, #0c4e54); }
 
 .empty-replies { padding: var(--space-6); text-align: center; color: var(--color-text-faint, #bab9b4); font-size: var(--text-sm); }
 
