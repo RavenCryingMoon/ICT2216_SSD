@@ -7,7 +7,7 @@ $db = Database::getInstance()->getConnection();
 
 // Fetch all posts with reply count and author
 $stmt = $db->prepare("
-    SELECT fp.post_id, fp.title, fp.body, fp.category, fp.created_at,
+    SELECT fp.public_id, fp.title, fp.body, fp.category, fp.created_at,
            CONCAT(u.first_name, ' ', u.last_name) AS author,
            u.user_id AS author_id,
            (SELECT COUNT(*) FROM forum_replies fr WHERE fr.post_id = fp.post_id) AS replycount
@@ -33,6 +33,8 @@ $currentUser = $_SESSION['user_id'] ?? null;
 </head>
 <body>
     <?php include 'inc/nav.php'; ?>
+    <?php include 'inc/login.php'; ?>
+    <?php include 'inc/register.php'; ?>
 
     <main class="forum-page">
         <div class="forum-header">
@@ -56,8 +58,8 @@ $currentUser = $_SESSION['user_id'] ?? null;
                 </div>
             <?php else: ?>
                 <?php foreach ($posts as $post): ?>
-                    <div class="post-card" data-cat="<?= htmlspecialchars($post['category']) ?>" data-postid="<?= (int)$post['post_id'] ?>">
-                        <a href="forum_thread.php?id=<?= (int)$post['post_id'] ?>" class="post-card-link">
+                    <div class="post-card" data-cat="<?= htmlspecialchars($post['category']) ?>">
+                        <a href="forum_thread.php?id=<?= htmlspecialchars($post['public_id']) ?>" class="post-card-link">
                             <div class="post-meta">
                                 <span class="post-category"><?= htmlspecialchars($post['category']) ?></span>
                                 <span class="post-author">by <?= htmlspecialchars($post['author']) ?></span>
@@ -73,7 +75,7 @@ $currentUser = $_SESSION['user_id'] ?? null;
                             </span>
                             <?php if ($currentUser && $currentUser == $post['author_id']): ?>
                                 <button class="post-delete-btn"
-                                        data-postid="<?= (int)$post['post_id'] ?>"
+                                        data-publicid="<?= htmlspecialchars($post['public_id']) ?>"
                                         data-csrf="<?= htmlspecialchars(generateCsrfToken()) ?>">
                                     Delete
                                 </button>

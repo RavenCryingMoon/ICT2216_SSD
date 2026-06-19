@@ -1,3 +1,9 @@
+// After login/register on this page, reload back here instead of going to index.php
+window.postLoginRedirect = window.location.href;
+
+// Read post ID from URL — never from the DOM
+const postId = new URLSearchParams(window.location.search).get('id');
+
 // Submit reply
 const replyForm = document.getElementById('replyForm');
 if (replyForm) {
@@ -5,6 +11,7 @@ if (replyForm) {
         e.preventDefault();
         const fd = new FormData(replyForm);
         fd.append('action', 'createreply');
+        fd.append('public_id', postId);
         fetch('forum_process.php', { method: 'POST', body: fd })
             .then(r => r.json())
             .then(data => {
@@ -48,7 +55,7 @@ if (delBtn) {
         if (!confirm('Delete this thread and all its replies?')) return;
         const fd = new FormData();
         fd.append('action', 'deletepost');
-        fd.append('post_id', this.dataset.postid);
+        fd.append('public_id', postId);
         fd.append('csrf_token', this.dataset.csrf);
         fetch('forum_process.php', { method: 'POST', body: fd })
             .then(r => r.json())

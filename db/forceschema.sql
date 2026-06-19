@@ -141,12 +141,14 @@ CREATE TABLE IF NOT EXISTS order_details (
 -- Forum posts table
 CREATE TABLE IF NOT EXISTS forum_posts (
     post_id INT AUTO_INCREMENT PRIMARY KEY,
+    public_id CHAR(32) NOT NULL DEFAULT '',
     user_id INT NOT NULL,
     category VARCHAR(100) DEFAULT 'General',
     title VARCHAR(255) NOT NULL,
     body TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_forum_posts_public_id (public_id),
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

@@ -39,7 +39,7 @@ document.querySelectorAll('.post-delete-btn').forEach(btn => {
         if (!confirm('Delete this thread and all its replies?')) return;
         const fd = new FormData();
         fd.append('action', 'deletepost');
-        fd.append('post_id', this.dataset.postid);
+        fd.append('public_id', this.dataset.publicid);
         fd.append('csrf_token', this.dataset.csrf);
         fetch('forum_process.php', { method: 'POST', body: fd })
             .then(r => r.json())

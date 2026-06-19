@@ -105,7 +105,7 @@ document.getElementById('register-form').addEventListener('submit', function(eve
                         } else if (loginResult.require_2fa_setup) {
                             window.location.href = 'setup_2fa.php';
                         } else {
-                            window.location.href = 'index.php';
+                            window.location.href = window.postLoginRedirect || 'index.php';
                         }
                     } else {
                         // Login failed — fall back to showing the login modal

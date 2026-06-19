@@ -109,9 +109,9 @@
                         } else {
                             // Redirect based on role
                             if (data.role === 'admin') {
-                                window.location.href = 'dev.php'; // Redirect admin to dev.php
+                                window.location.href = 'dev.php';
                             } else {
-                                window.location.href = 'index.php'; // Redirect guest to index.php
+                                window.location.href = window.postLoginRedirect || 'index.php';
                             }
                         }
                     } else {

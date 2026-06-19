@@ -87,25 +87,27 @@ try {
         $body     = htmlspecialchars(strip_tags($body));
         $category = htmlspecialchars(strip_tags($category));
 
-        $stmt = $db->prepare('INSERT INTO forum_posts (user_id, category, title, body) VALUES (?,?,?,?)');
-        $stmt->bind_param('isss', $userId, $category, $title, $body);
-        $stmt->execute();
-        $newId = $db->insert_id;
+        $publicId = bin2hex(random_bytes(16));
 
-        $response = ['success' => true, 'message' => 'Post created.', 'post_id' => $newId];
+        $stmt = $db->prepare('INSERT INTO forum_posts (public_id, user_id, category, title, body) VALUES (?,?,?,?,?)');
+        $stmt->bind_param('sisss', $publicId, $userId, $category, $title, $body);
+        $stmt->execute();
+
+        $response = ['success' => true, 'message' => 'Post created.', 'public_id' => $publicId];
 
     // ── DELETE POST ──────────────────────────────────────────────────────────
     } elseif ($action === 'deletepost') {
-        $postId = intval($_POST['post_id'] ?? 0);
-        if ($postId <= 0) throw new Exception('Invalid post.');
+        $publicId = strtolower(trim($_POST['public_id'] ?? ''));
+        if (!ctype_xdigit($publicId) || strlen($publicId) !== 32) throw new Exception('Invalid post.');
 
-        // Verify ownership
-        $check = $db->prepare('SELECT user_id FROM forum_posts WHERE post_id = ?');
-        $check->bind_param('i', $postId);
+        // Resolve public_id → internal post_id and verify ownership in one query
+        $check = $db->prepare('SELECT post_id, user_id FROM forum_posts WHERE public_id = ?');
+        $check->bind_param('s', $publicId);
         $check->execute();
         $row = $check->get_result()->fetch_assoc();
         if (!$row) throw new Exception('Post not found.');
         if ((int)$row['user_id'] !== (int)$userId) throw new Exception('You can only delete your own posts.');
+        $postId = (int)$row['post_id'];
 
         // Delete replies first (FK safety)
         $delReplies = $db->prepare('DELETE FROM forum_replies WHERE post_id = ?');
@@ -120,17 +122,19 @@ try {
 
     // ── CREATE REPLY ─────────────────────────────────────────────────────────
     } elseif ($action === 'createreply') {
-        $postId = intval($_POST['post_id'] ?? 0);
-        $body   = trim($_POST['body'] ?? '');
+        $publicId = strtolower(trim($_POST['public_id'] ?? ''));
+        $body     = trim($_POST['body'] ?? '');
 
-        if ($postId <= 0) throw new Exception('Invalid post.');
+        if (!ctype_xdigit($publicId) || strlen($publicId) !== 32) throw new Exception('Invalid post.');
         if (strlen($body) < 2) throw new Exception('Reply is too short.');
 
-        // Verify post exists
-        $chk = $db->prepare('SELECT post_id FROM forum_posts WHERE post_id = ?');
-        $chk->bind_param('i', $postId);
+        // Resolve public_id → internal post_id
+        $chk = $db->prepare('SELECT post_id FROM forum_posts WHERE public_id = ?');
+        $chk->bind_param('s', $publicId);
         $chk->execute();
-        if (!$chk->get_result()->fetch_assoc()) throw new Exception('Post not found.');
+        $chkRow = $chk->get_result()->fetch_assoc();
+        if (!$chkRow) throw new Exception('Post not found.');
+        $postId = (int)$chkRow['post_id'];
 
         $body = htmlspecialchars(strip_tags($body));
 
