@@ -9,6 +9,10 @@ header("Access-Control-Allow-Origin: *");
 require_once "validation_helper.php";
 require_once "csrf_helper.php";
 
+// Captured up-front to enforce a constant-time response floor, so the
+// "email already exists" path cannot be distinguished by response timing.
+$requestStart = microtime(true);
+
 // Rate Limiting Check
 if (isset($_SESSION['register_attempts']) && $_SESSION['register_attempts'] >= 5) {
     if (time() - $_SESSION['last_register_attempt'] < 900) { // 15 minutes lockout
@@ -86,31 +90,24 @@ try {
     $success = false;
 }
 
-// If no errors, proceed with saving to DB
-if ($success) {
-    saveMemberToDB();
-}
-
+// If validation failed, return the specific input errors (these reveal nothing
+// about whether an account exists) and stop here.
 if (!$success) {
     $_SESSION['register_attempts'] = ($_SESSION['register_attempts'] ?? 0) + 1;
     $_SESSION['last_register_attempt'] = time();
-} else {
-    $_SESSION['register_attempts'] = 0;
-}
-
-ob_end_clean();
-if ($success) {
-    echo json_encode([
-        "success" => true,
-        "message" => "Registration successful!",
-    ]);
-} else {
+    ob_end_clean();
     echo json_encode([
         "success" => false,
         "message" => $errorMsg,
-        "debug" => error_get_last(),
     ]);
+    exit();
 }
+
+// Validation passed. Instead of creating the account immediately, begin an
+// email-verification step: stash the pending registration, send an OTP to the
+// address, and respond uniformly whether or not the email already exists.
+$_SESSION['register_attempts'] = 0;
+beginEmailVerification($fname, $lname, $email, $pwd_hashed, $requestStart);
 exit();
 
 /*
@@ -125,73 +122,92 @@ function sanitize_input($data)
 }
 
 /*
- * Helper function to write the member data to the database.
+ * Begin the email-verification step for a new registration.
+ *
+ * Stores the pending registration + a one-time code in the session, then emails
+ * the code (for a brand-new address) or an "account already exists" notice (for
+ * an existing address). The HTTP response is identical in both cases, and the
+ * email is sent only AFTER the response is flushed, so neither the response body
+ * nor its timing reveals whether the email is already registered.
  */
-function saveMemberToDB()
+function beginEmailVerification($fname, $lname, $email, $pwd_hashed, $requestStart)
 {
-    global $fname, $lname, $email, $pwd_hashed, $role, $errorMsg, $success;
+    $genericMessage = "If that email can be used, we've sent a verification code to it. Please check your inbox to finish creating your account.";
 
+    // Determine (server-side only) whether this is a new address.
+    $isNew = false;
     try {
         require_once __DIR__ . "/db.php";
-        $db = Database::getInstance();
-        $conn = $db->getConnection();
-
-        if (!$conn || $conn->connect_error) {
-            $errorMsg =
-                "Connection failed: " .
-                ($conn->connect_error ?? "Unknown error");
-            $success = false;
-            return;
-        }
-
-        // Check if email already exists
-        $stmt = $conn->prepare("SELECT email FROM users WHERE email = ?");
-        if (!$stmt) {
-            $errorMsg = "SQL error: " . $conn->error;
-            $success = false;
-            return;
-        }
-
-        $stmt->bind_param("s", $email);
-        if (!$stmt->execute()) {
-            $errorMsg =
-                "Execute failed: (" . $stmt->errno . ") " . $stmt->error;
-            $success = false;
+        $conn = Database::getInstance()->getConnection();
+        $stmt = $conn->prepare("SELECT 1 FROM users WHERE email = ?");
+        if ($stmt) {
+            $stmt->bind_param("s", $email);
+            $stmt->execute();
+            $stmt->store_result();
+            $isNew = ($stmt->num_rows === 0);
             $stmt->close();
-            return;
         }
-
-        $stmt->store_result();
-        if ($stmt->num_rows > 0) {
-            $errorMsg =
-                "This email is already registered. Please use another email.";
-            $success = false;
-            $stmt->close();
-            return;
-        }
-        $stmt->close();
-
-        error_log("First Name: $fname, Last Name: $lname, Email: $email");
-
-        // Insert new user
-        $stmt = $conn->prepare(
-            "INSERT INTO users (first_name, last_name, email, password, role) VALUES (?, ?, ?, ?, ?)",
-        );
-        if (!$stmt) {
-            $errorMsg = "Prepare failed: " . $conn->error;
-            $success = false;
-            return;
-        }
-
-        $stmt->bind_param("sssss", $fname, $lname, $email, $pwd_hashed, $role);
-        if (!$stmt->execute()) {
-            $errorMsg = "Execute failed: " . $stmt->error;
-            $success = false;
-        }
-        $stmt->close();
     } catch (Exception $e) {
-        $errorMsg = "Database error: " . $e->getMessage();
-        $success = false;
+        // On error, treat as "not new" so no account creation is attempted, but
+        // still respond uniformly below.
+        error_log("Register existence check failed: " . $e->getMessage());
+    }
+
+    // Always create a pending record + OTP, even for an existing email, so the
+    // later verification step (verify_register_otp.php) behaves identically and
+    // does not leak existence via "no pending registration" vs "invalid code".
+    $otp = sprintf("%06d", random_int(0, 999999));
+    $_SESSION['pending_registration'] = [
+        'fname'      => $fname,
+        'lname'      => $lname,
+        'email'      => $email,
+        'pwd_hashed' => $pwd_hashed,
+    ];
+    $_SESSION['pending_registration_otp']     = $otp;
+    $_SESSION['pending_registration_expires'] = time() + 600; // 10 minutes
+    unset($_SESSION['pending_registration_attempts']);
+
+    $json = json_encode([
+        "success"             => true,
+        "require_verification" => true,
+        "message"             => $genericMessage,
+    ]);
+
+    // Constant-time floor with jitter to mask the existence-check timing.
+    $minMs    = 500;
+    $targetMs = $minMs + random_int(0, 200);
+    $elapsedMs = (microtime(true) - $requestStart) * 1000;
+    if ($elapsedMs < $targetMs) {
+        usleep((int) (($targetMs - $elapsedMs) * 1000));
+    }
+
+    // Discard any buffered output, persist the session, then flush the response
+    // to the client BEFORE doing the (slow) SMTP send.
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    session_write_close();
+
+    if (function_exists('fastcgi_finish_request')) {
+        header('Content-Type: application/json');
+        echo $json;
+        fastcgi_finish_request();
+    } else {
+        ignore_user_abort(true);
+        header('Content-Type: application/json');
+        header('Connection: close');
+        header('Content-Length: ' . strlen($json));
+        echo $json;
+        flush();
+    }
+
+    require_once __DIR__ . '/mailer.php';
+    if ($isNew) {
+        sendOtpEmail($email, $otp, 'Account Verification', 10);
+    } else {
+        // Real owner is told an account already exists; no OTP is sent, so the
+        // pending registration can never be completed for an existing email.
+        sendAccountExistsEmail($email);
     }
 }
 ?>
