@@ -29,9 +29,59 @@
 
         <button type="submit" class="register-submit">Sign Up</button>
     </form>
+
+    <!-- Step 2: Email OTP verification (hidden until step 1 succeeds) -->
+    <form class="register-form" id="register-verify-form" style="display:none;">
+        <?php echo getCsrfTokenField(); ?>
+        <p>We've sent a 6-digit verification code to your email. Enter it below to finish creating your account.</p>
+
+        <label for="register-otp">Verification Code</label>
+        <input type="text" id="register-otp" name="otp" inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9]*" maxlength="6" placeholder="000000" required>
+
+        <div id="register-verify-message"></div>
+
+        <button type="submit" class="register-submit">Verify &amp; Create Account</button>
+    </form>
 </div>
 
 <script>
+let pendingEmail = '';
+let pendingPassword = '';
+
+// Shared: auto-login using the just-registered credentials, mirroring the
+// post-login redirect logic used elsewhere.
+function autoLoginAfterRegister(email, password) {
+    const loginData = new FormData();
+    loginData.append('login-email', email);
+    loginData.append('login-password', password);
+
+    return fetch('login_process.php', { method: 'POST', body: loginData })
+        .then(response => response.text())
+        .then(text => JSON.parse(text))
+        .then(loginResult => {
+            if (loginResult.success === true) {
+                if (loginResult.require_2fa) {
+                    window.location.href = 'verify_2fa.php';
+                } else if (loginResult.require_2fa_setup) {
+                    window.location.href = 'setup_2fa.php';
+                } else {
+                    window.location.href = window.postLoginRedirect || 'index.php';
+                }
+            } else {
+                // Login failed — fall back to showing the login modal
+                document.getElementById('register-modal').style.display = 'none';
+                document.getElementById('register-overlay').style.display = 'none';
+                document.getElementById('login-modal').style.display = 'block';
+            }
+        })
+        .catch(() => {
+            document.getElementById('register-modal').style.display = 'none';
+            document.getElementById('register-overlay').style.display = 'none';
+            document.getElementById('login-modal').style.display = 'block';
+        });
+}
+
 document.getElementById('register-form').addEventListener('submit', function(event) {
     event.preventDefault(); // Prevent default form submission
 
@@ -80,48 +130,21 @@ document.getElementById('register-form').addEventListener('submit', function(eve
             return JSON.parse(text); // Try parsing JSON
         })
         .then(data => {
-            console.log("Parsed JSON:", data); // Check JSON structure
             const errorContainer = document.getElementById('register-errors');
 
             if (data.success) {
-                // Display interim success message
-                errorContainer.innerHTML = `<p class='success_msg'>Registration successful! Logging you in...</p>`;
+                // Step 1 succeeded: a verification code was emailed. Keep the
+                // credentials so we can auto-login once the email is verified.
+                pendingEmail = email;
+                pendingPassword = password;
 
-                // Automatically log the user in with the same credentials
-                const loginData = new FormData();
-                loginData.append('login-email', email);
-                loginData.append('login-password', password);
-
-                fetch('login_process.php', {
-                    method: 'POST',
-                    body: loginData
-                })
-                .then(response => response.text())
-                .then(text => JSON.parse(text))
-                .then(loginResult => {
-                    if (loginResult.success === true) {
-                        if (loginResult.require_2fa) {
-                            window.location.href = 'verify_2fa.php';
-                        } else if (loginResult.require_2fa_setup) {
-                            window.location.href = 'setup_2fa.php';
-                        } else {
-                            window.location.href = window.postLoginRedirect || 'index.php';
-                        }
-                    } else {
-                        // Login failed — fall back to showing the login modal
-                        document.getElementById('register-modal').style.display = 'none';
-                        document.getElementById('register-overlay').style.display = 'none';
-                        document.getElementById('login-modal').style.display = 'block';
-                    }
-                })
-                .catch(() => {
-                    // Network / parse error — fall back to login modal
-                    document.getElementById('register-modal').style.display = 'none';
-                    document.getElementById('register-overlay').style.display = 'none';
-                    document.getElementById('login-modal').style.display = 'block';
-                });
+                document.getElementById('register-form').style.display = 'none';
+                document.getElementById('register-verify-form').style.display = '';
+                document.getElementById('register-verify-message').innerHTML =
+                    `<p class='success_msg'>${data.message}</p>`;
+                document.getElementById('register-otp').focus();
             } else {
-                // Display error message
+                // Validation errors (do not reveal account existence)
                 errorContainer.innerHTML = `<p class='err_msg'>${data.message}</p>`;
             }
         })
@@ -134,6 +157,34 @@ document.getElementById('register-form').addEventListener('submit', function(eve
             `<p class='err_msg'>${error.message}</p>`;
         return false;
     }
+});
+
+// Step 2: verify the email OTP, then auto-login on success.
+document.getElementById('register-verify-form').addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const messageContainer = document.getElementById('register-verify-message');
+    const formData = new FormData(this);
+
+    fetch('verify_register_otp.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.text())
+    .then(text => JSON.parse(text))
+    .then(data => {
+        if (data.success) {
+            messageContainer.innerHTML =
+                `<p class='success_msg'>${data.message} Logging you in...</p>`;
+            autoLoginAfterRegister(pendingEmail, pendingPassword);
+        } else {
+            messageContainer.innerHTML = `<p class='err_msg'>${data.message}</p>`;
+        }
+    })
+    .catch(error => {
+        console.error("Verify error:", error);
+        messageContainer.innerHTML = "<p class='err_msg'>An error occurred. Please try again.</p>";
+    });
 });
 
 // Close Register Modal
@@ -149,6 +200,11 @@ document.querySelectorAll('.register-btn').forEach(function(btn) {
         document.getElementById('register-modal').style.display = 'block';
         document.getElementById('register-overlay').style.display = 'block';
         document.getElementById('register-errors').innerHTML = '';
+
+        // Reset to step 1 (sign-up form) in case a previous attempt was mid-verification.
+        document.getElementById('register-form').style.display = '';
+        document.getElementById('register-verify-form').style.display = 'none';
+        document.getElementById('register-verify-message').innerHTML = '';
     });
 });
 </script>
