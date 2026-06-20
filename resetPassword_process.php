@@ -46,8 +46,9 @@ try {
         $_SESSION['password_reset_attempts'] = 0;
     }
 
-    // Update the password
-    $stmt = $db->prepare("UPDATE users SET password = ? WHERE email = ?");
+    // Update the password and clear any brute-force lockout, so resetting the
+    // password immediately restores access to a locked-out account.
+    $stmt = $db->prepare("UPDATE users SET password = ?, failed_login_attempts = 0, locked_until = NULL WHERE email = ?");
     if (!$stmt) {
         throw new Exception("Database error occurred");
     }

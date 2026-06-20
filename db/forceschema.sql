@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS users (
     phone VARCHAR(50) DEFAULT '',
     role VARCHAR(50) DEFAULT 'user',
     points INT DEFAULT 0,
+    failed_login_attempts INT NOT NULL DEFAULT 0,
+    locked_until DATETIME DEFAULT NULL,
     default_shipping_address_id INT DEFAULT NULL,
     default_billing_address_id INT DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
