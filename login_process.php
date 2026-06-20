@@ -10,20 +10,31 @@ require_once "validation_helper.php";
 
 $response = ["success" => false, "message" => ""]; // Initialize response array
 
-// Rate Limiting Check
-if (isset($_SESSION['login_attempts']) && $_SESSION['login_attempts'] >= 5) {
-    if (time() - $_SESSION['last_login_attempt'] < 900) { // 15 minutes lockout
-        $response["message"] = "Too many login attempts. Please try again later.";
-        echo json_encode($response);
-        exit();
-    }
-    $_SESSION['login_attempts'] = 0;
+// Account lockout policy. This is enforced in the database against the account
+// itself, so it cannot be bypassed by dropping the session cookie (as a purely
+// session-based counter could).
+if (!defined('MAX_LOGIN_ATTEMPTS')) {
+    define('MAX_LOGIN_ATTEMPTS', 5);
+}
+if (!defined('LOCKOUT_MINUTES')) {
+    define('LOCKOUT_MINUTES', 15);
 }
 
 // Helper function to sanitize input
 function sanitize_input($data)
 {
     return htmlspecialchars(stripslashes(trim($data)));
+}
+
+// Helper to append a row to the security audit log.
+function logAudit($conn, $action, $targetId, $details, $ip)
+{
+    $logStmt = $conn->prepare("INSERT INTO audit_logs (admin_id, action, target_table, target_id, details, ip_address) VALUES (NULL, ?, 'users', ?, ?, ?)");
+    if ($logStmt) {
+        $logStmt->bind_param("siss", $action, $targetId, $details, $ip);
+        $logStmt->execute();
+        $logStmt->close();
+    }
 }
 
 try {
@@ -60,7 +71,9 @@ try {
 
     // Prepare SQL query to check user credentials
     $stmt = $conn->prepare(
-        "SELECT user_id, email, password, role FROM users WHERE email = ?",
+        "SELECT user_id, email, password, role, failed_login_attempts,
+                (locked_until IS NOT NULL AND locked_until > NOW()) AS is_locked
+         FROM users WHERE email = ?",
     );
     if (!$stmt) {
         $response["message"] = "SQL error: " . $conn->error;
@@ -94,26 +107,67 @@ try {
     $db_email = $row["email"];
     $db_password = $row["password"];
     $role = $row["role"];
+    $failedAttempts = (int) ($row["failed_login_attempts"] ?? 0);
+    // Whether the account is currently locked is evaluated by the database
+    // (locked_until > NOW()), avoiding any PHP/MySQL timezone mismatch.
+    $isLocked = (int) ($row["is_locked"] ?? 0) === 1;
+    $ip = $_SERVER['REMOTE_ADDR'] ?? null;
 
-    // Verify password
-    if (!password_verify($pwd, $db_password)) {
-        $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
-        $_SESSION['last_login_attempt'] = time();
-        
-        $ip = $_SERVER['REMOTE_ADDR'] ?? null;
-        $logStmt = $conn->prepare("INSERT INTO audit_logs (admin_id, action, target_table, target_id, details, ip_address) VALUES (NULL, 'login_failed', 'users', ?, 'Failed password attempt', ?)");
-        if ($logStmt) {
-            $logStmt->bind_param("is", $id, $ip);
-            $logStmt->execute();
-            $logStmt->close();
-        }
+    $lockMessage = "Your account has been temporarily locked due to multiple failed login attempts. Please try again later, or reset your password to regain access now.";
 
-        $response["message"] = "Wrong email or password.";
+    // If the account is currently locked, reject before even checking the password.
+    if ($isLocked) {
+        logAudit($conn, 'login_locked', $id, 'Login blocked: account is locked', $ip);
+        $response["message"] = $lockMessage;
+        $response["locked"] = true;
         echo json_encode($response);
         exit();
     }
 
-    $_SESSION['login_attempts'] = 0;
+    // Verify password
+    if (!password_verify($pwd, $db_password)) {
+        $failedAttempts++;
+        $justLocked = false;
+
+        if ($failedAttempts >= MAX_LOGIN_ATTEMPTS) {
+            // Lock the account for the cooldown window; reset the counter so it
+            // starts clean after the lock expires.
+            $mins = LOCKOUT_MINUTES;
+            $lockStmt = $conn->prepare("UPDATE users SET failed_login_attempts = 0, locked_until = DATE_ADD(NOW(), INTERVAL ? MINUTE) WHERE user_id = ?");
+            if ($lockStmt) {
+                $lockStmt->bind_param("ii", $mins, $id);
+                $lockStmt->execute();
+                $lockStmt->close();
+            }
+            $justLocked = true;
+            logAudit($conn, 'login_lockout', $id, 'Account locked after ' . MAX_LOGIN_ATTEMPTS . ' failed attempts', $ip);
+        } else {
+            $updStmt = $conn->prepare("UPDATE users SET failed_login_attempts = ? WHERE user_id = ?");
+            if ($updStmt) {
+                $updStmt->bind_param("ii", $failedAttempts, $id);
+                $updStmt->execute();
+                $updStmt->close();
+            }
+            logAudit($conn, 'login_failed', $id, 'Failed password attempt', $ip);
+        }
+
+        if ($justLocked) {
+            $response["message"] = $lockMessage;
+            $response["locked"] = true;
+        } else {
+            $response["message"] = "Wrong email or password.";
+        }
+        echo json_encode($response);
+        exit();
+    }
+
+    // Successful password: clear any failed-attempt / lock state on the account.
+    $clearStmt = $conn->prepare("UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE user_id = ?");
+    if ($clearStmt) {
+        $clearStmt->bind_param("i", $id);
+        $clearStmt->execute();
+        $clearStmt->close();
+    }
 
     // Check if 2FA is enabled
     $stmt2fa = $conn->prepare("SELECT is_enabled FROM user_2fa WHERE user_id = ?");

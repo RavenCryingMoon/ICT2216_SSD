@@ -117,8 +117,23 @@
                     } else {
                         // Display error message
                         const messageContainer = document.getElementById('login-message');
-                        messageContainer.innerHTML = `<p>${data.message}</p>`;
-                        messageContainer.style.color = 'red';
+                        if (data.locked) {
+                            // Account locked: offer an inline link to the reset flow.
+                            messageContainer.innerHTML =
+                                `<p>${data.message} <a href="#" id="locked-reset-link">Reset your password</a></p>`;
+                            messageContainer.style.color = 'red';
+                            const lockedLink = document.getElementById('locked-reset-link');
+                            if (lockedLink) {
+                                lockedLink.addEventListener('click', function (e) {
+                                    e.preventDefault();
+                                    loginForm.style.display = 'none';
+                                    forgotPasswordContainer.style.display = 'block';
+                                });
+                            }
+                        } else {
+                            messageContainer.innerHTML = `<p>${data.message}</p>`;
+                            messageContainer.style.color = 'red';
+                        }
                     }
                 })
                 .catch(error => {
