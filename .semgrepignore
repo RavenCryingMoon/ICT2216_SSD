@@ -1,0 +1,3 @@
+# Seed files contain intentional bcrypt hashes for test/demo users — not exposed secrets
+db/seed.sql
+db/forceseed.sql

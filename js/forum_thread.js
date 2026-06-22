@@ -19,7 +19,7 @@ if (replyForm) {
                 msg.className = 'form-message ' + (data.success ? 'success' : 'error');
                 msg.textContent = data.success ? 'Reply posted!' : data.message;
                 if (data.success && data.reply) {
-                    const initial = data.reply.author.charAt(0).toUpperCase();
+                    const initial = escHtml(data.reply.author.charAt(0).toUpperCase());
                     const html = `
                     <div class="reply-card" id="reply-${data.reply.reply_id}">
                         <div class="reply-avatar">${initial}</div>

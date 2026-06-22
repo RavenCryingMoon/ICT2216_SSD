@@ -61,7 +61,7 @@ if ($userID && $orderNum) {
                         <p><strong>Billing Address:</strong> <?php echo htmlspecialchars($firstItem['billing_address']); ?></p>                        
                         <p>
                             <strong>Order Status:</strong> 
-                            <span class="order-status <?php echo 'status-' . strtolower(str_replace(['...', ' '], ['', '-'], $firstItem['order_status'])); ?>">
+                            <span class="order-status <?php echo htmlspecialchars('status-' . strtolower(str_replace(['...', ' '], ['', '-'], $firstItem['order_status']))); ?>">
                                 <?php echo htmlspecialchars($firstItem['order_status']); ?>
                             </span>
                         </p>

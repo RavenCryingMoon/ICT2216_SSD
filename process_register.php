@@ -5,7 +5,6 @@ ini_set("display_startup_errors", 0);
 ini_set("log_errors", 1);
 error_reporting(E_ALL);
 header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
 require_once "validation_helper.php";
 require_once "csrf_helper.php";
 
