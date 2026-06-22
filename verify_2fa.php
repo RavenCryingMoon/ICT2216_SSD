@@ -1,9 +1,8 @@
 <?php
 require_once "session_manager.php";
 require_once "db.php";
-require 'vendor/autoload.php';
-
-use OTPHP\TOTP;
+require_once "csrf_helper.php";
+require_once "totp_helper.php"; // in-house RFC 6238 TOTP (replaces spomky-labs/otphp)
 
 if (!isset($_SESSION['2fa_pending']) || !$_SESSION['2fa_pending']) {
     header("Location: index.php");
@@ -12,9 +11,11 @@ if (!isset($_SESSION['2fa_pending']) || !$_SESSION['2fa_pending']) {
 
 $errorMsg = "";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_token'] ?? '')) {
+    $errorMsg = "Invalid CSRF token. Please try again.";
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $code = trim($_POST['totp_code'] ?? '');
-    
+
     if (isset($_SESSION['2fa_attempts']) && $_SESSION['2fa_attempts'] >= 5) {
         session_destroy();
         header("Location: index.php?error=Too many failed 2FA attempts");
@@ -117,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="error"><?php echo htmlspecialchars($errorMsg); ?></p>
         <?php endif; ?>
         <form method="POST" action="verify_2fa.php">
+            <?php echo getCsrfTokenField(); ?>
             <input type="text" name="totp_code" required autofocus autocomplete="off" placeholder="000000">
             <button type="submit">Verify</button>
         </form>
