@@ -66,7 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_tok
     }
 
     if ($valid) {
-        // Success
+        // Rotate the session ID to prevent session fixation attacks.
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $_SESSION['2fa_user_id'];
         $_SESSION['user_email'] = $_SESSION['2fa_user_email'];
         $_SESSION['user_role'] = $_SESSION['2fa_user_role'];

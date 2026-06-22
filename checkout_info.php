@@ -3,8 +3,9 @@
 require_once "session_manager.php";
 include_once "db.php"; // Ensure this contains database connection logic
 
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+ini_set('display_errors', 0);
+ini_set('display_startup_errors', 0);
+ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
 // Get the database connection via the singleton pattern

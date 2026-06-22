@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'session_manager.php';
 require_once 'db.php';
 require_once 'csrf_helper.php';
 

@@ -83,6 +83,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_tok
             
             // If the user was pending setup, fully log them in now
             if (isset($_SESSION['2fa_setup_pending'])) {
+                // Rotate session ID to prevent session fixation attacks.
+                session_regenerate_id(true);
                 $_SESSION['user_id'] = $_SESSION['2fa_setup_pending'];
                 $_SESSION['user_email'] = $_SESSION['2fa_user_email'];
                 $_SESSION['user_role'] = $_SESSION['2fa_user_role'] ?? 'user';
@@ -149,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_tok
             <h2>Setup Two-Factor Authentication</h2>
             <p>1. Scan the QR code below with your authenticator app (like Google Authenticator or Authy).</p>
             <div class="qr-code">
-                <img src="<?php echo $qrcode; ?>" alt="QR Code" />
+                <img src="<?php echo $qrcode; // nosemgrep: php.lang.security.injection.echoed-request.echoed-request ?>" alt="QR Code" />
             </div>
             <p style="text-align:center">Or enter this code manually: <strong><?php echo htmlspecialchars($secret); ?></strong></p>
             

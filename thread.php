@@ -1,7 +1,8 @@
 <?php
-session_start();
-ini_set("display_errors", 1);
-ini_set("display_startup_errors", 1);
+require_once "session_manager.php";
+ini_set("display_errors", 0);
+ini_set("display_startup_errors", 0);
+ini_set("log_errors", 1);
 error_reporting(E_ALL);
 
 require_once "db.php";
@@ -165,7 +166,7 @@ $replies = $reply_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                         <h3>Post a reply</h3>
                         <form id="reply-form">
                             <?php echo getCsrfTokenField(); ?>
-                            <input type="hidden" name="post_id" value="<?php echo $post_id; ?>">
+                            <input type="hidden" name="post_id" value="<?php echo (int)$post_id; // nosemgrep: php.lang.security.injection.echoed-request.echoed-request ?>">
                             <textarea name="body" rows="4" placeholder="Write your reply here..." required maxlength="2000" style="width:100%;padding:1rem;margin-bottom:1rem; border-radius:8px; border:1px solid #1b2636; background:#0f1722; color:#f6f5ef;"></textarea>
                             <button type="submit" class="btn-primary">Submit Reply</button>
                             <p id="reply-result" style="margin-top:1rem; color:#2ee6d6;"></p>
