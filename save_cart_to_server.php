@@ -1,6 +1,10 @@
 <?php
 require_once "session_manager.php";
+require_once "csrf_helper.php";
 require_once __DIR__ . "/db.php";
+
+header('Content-Type: application/json');
+requireCsrf();
 
 $productID = $_POST['product_id'];
 $quantity = $_POST['quantity'];

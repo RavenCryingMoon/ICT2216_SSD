@@ -1,6 +1,8 @@
 <?php
 session_start();
 header('Content-Type: application/json');
+require_once 'csrf_helper.php';
+requireCsrf();
 
 if (!isset($_SESSION['user_id'])) {
     echo json_encode([

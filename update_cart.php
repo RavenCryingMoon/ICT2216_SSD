@@ -1,7 +1,10 @@
 <?php
 header('Content-Type: application/json');
 require_once "session_manager.php";
+require_once "csrf_helper.php";
 require_once __DIR__ . "/db.php";
+
+requireCsrf();
 
 $data = json_decode(file_get_contents('php://input'), true);
 error_log("Update cart request: " . print_r($data, true));

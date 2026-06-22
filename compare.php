@@ -1,4 +1,5 @@
 <?php
+require_once "session_manager.php"; // start session so the CSRF token meta is emitted for the auth modals
 include "product_db.php";
 
 // Fetch all products for comparison

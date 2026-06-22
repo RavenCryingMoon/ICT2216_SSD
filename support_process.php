@@ -2,8 +2,14 @@
 session_start();
 require_once 'db.php';
 require_once 'validation_helper.php';
+require_once 'csrf_helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+        $_SESSION['support_error'] = "Invalid CSRF token. Please try again.";
+        header("Location: support.php");
+        exit();
+    }
     $email = sanitizeInput($_POST['email'] ?? '');
     $subject = sanitizeInput($_POST['subject'] ?? '');
     $message = sanitizeInput($_POST['message'] ?? '');

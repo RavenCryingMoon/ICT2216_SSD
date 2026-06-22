@@ -5,8 +5,11 @@ ini_set('display_startup_errors', 0);
 error_reporting(E_ALL);
 
 require_once "session_manager.php";
+require_once "csrf_helper.php";
 
 header('Content-Type: application/json');
+
+requireCsrf();
 
 // Captured up-front so we can enforce a constant-time response floor below,
 // masking the timing difference between existing and non-existing accounts.

@@ -3,6 +3,9 @@ ob_start();
 header('Content-Type: application/json');
 require_once 'session_manager.php';
 require_once 'db.php';
+require_once 'csrf_helper.php';
+
+requireCsrf();
 
 $response = ['success' => false, 'message' => ''];
 
