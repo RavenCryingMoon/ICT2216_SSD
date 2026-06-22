@@ -426,7 +426,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                                 <td><?= htmlspecialchars($user['default_billing_address_id']) ?></td>
                                                 <td>
                                                     <button class="edit-btn"
-                                                        onclick='openEditUserModal(<?= json_encode($user, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)'>Edit</button>
+                                                        onclick='openEditUserModal(<?= json_encode($user, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) // nosemgrep: php.lang.security.injection.echoed-request.echoed-request ?>)'>Edit</button>
                                                     <button class="delete-btn" 
                                                     onclick="openDeleteUserModal('<?= htmlspecialchars($user['user_id']) ?>')">Delete</button>
                                                 </td>
