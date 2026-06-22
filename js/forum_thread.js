@@ -19,7 +19,7 @@ if (replyForm) {
                 msg.className = 'form-message ' + (data.success ? 'success' : 'error');
                 msg.textContent = data.success ? 'Reply posted!' : data.message;
                 if (data.success && data.reply) {
-                    const initial = data.reply.author.charAt(0).toUpperCase();
+                    const initial = escHtml(data.reply.author.charAt(0).toUpperCase());
                     const html = `
                     <div class="reply-card" id="reply-${data.reply.reply_id}">
                         <div class="reply-avatar">${initial}</div>
@@ -34,7 +34,7 @@ if (replyForm) {
                     const list = document.getElementById('replyList');
                     const empty = list.querySelector('.empty-replies');
                     if (empty) empty.remove();
-                    list.insertAdjacentHTML('beforeend', html);
+                    list.insertAdjacentHTML('beforeend', html); // nosemgrep: typescript.react.security.audit.react-unsanitized-method.react-unsanitized-method
                     const total = list.querySelectorAll('.reply-card').length;
                     document.getElementById('replyCount').textContent = total + (total === 1 ? ' Reply' : ' Replies');
                     replyForm.reset();

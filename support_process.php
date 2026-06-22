@@ -1,18 +1,18 @@
 <?php
-session_start();
+require_once 'session_manager.php';
 require_once 'db.php';
-require_once 'validation_helper.php';
 require_once 'csrf_helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
-        $_SESSION['support_error'] = "Invalid CSRF token. Please try again.";
+        $_SESSION['support_error'] = "Invalid request. Please try again.";
         header("Location: support.php");
         exit();
     }
-    $email = sanitizeInput($_POST['email'] ?? '');
-    $subject = sanitizeInput($_POST['subject'] ?? '');
-    $message = sanitizeInput($_POST['message'] ?? '');
+
+    $email   = htmlspecialchars(strip_tags(trim($_POST['email']   ?? '')));
+    $subject = htmlspecialchars(strip_tags(trim($_POST['subject'] ?? '')));
+    $message = htmlspecialchars(strip_tags(trim($_POST['message'] ?? '')));
 
     if (empty($email) || empty($subject) || empty($message)) {
         $_SESSION['support_error'] = "All fields are required.";

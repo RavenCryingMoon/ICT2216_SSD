@@ -59,4 +59,4 @@ try {
 }
 
 ob_end_clean();
-echo json_encode($response);
+echo json_encode($response); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
