@@ -1,9 +1,10 @@
 <?php
 require_once "session_manager.php";
 require_once "db.php";
-require 'vendor/autoload.php';
+require_once "csrf_helper.php";
+require_once "totp_helper.php"; // in-house RFC 6238 TOTP (replaces spomky-labs/otphp)
+require 'vendor/autoload.php';  // still needed for the QR-code renderer below
 
-use OTPHP\TOTP;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 
@@ -43,10 +44,12 @@ $errorMsg = "";
 $success = false;
 $backupCodes = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_token'] ?? '')) {
+    $errorMsg = "Invalid CSRF token. Please try again.";
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $code = $_POST['totp_code'] ?? '';
     $postedSecret = $_POST['secret'] ?? '';
-    
+
     $verifyTotp = TOTP::create($postedSecret);
     if ($verifyTotp->verify($code)) {
         // Generate backup codes
@@ -155,6 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <p class="error"><?php echo htmlspecialchars($errorMsg); ?></p>
             <?php endif; ?>
             <form method="POST" action="setup_2fa.php" style="display: flex; flex-direction: column; gap: 15px; align-items:center;">
+                <?php echo getCsrfTokenField(); ?>
                 <input type="hidden" name="secret" value="<?php echo htmlspecialchars($secret); ?>">
                 <input type="text" name="totp_code" required autofocus autocomplete="off" placeholder="000000" style="padding: 10px; font-size: 16px; text-align: center; letter-spacing: 2px;">
                 <div>
