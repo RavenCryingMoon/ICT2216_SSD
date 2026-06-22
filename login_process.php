@@ -7,6 +7,9 @@ ini_set("display_errors", 0); // Change to 0 to prevent errors from being displa
 // session_start(); // Start session
 require_once "session_manager.php";
 require_once "validation_helper.php";
+require_once "csrf_helper.php";
+
+requireCsrf();
 
 $response = ["success" => false, "message" => ""]; // Initialize response array
 

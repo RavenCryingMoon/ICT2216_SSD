@@ -1,3 +1,4 @@
+<?php require_once "session_manager.php"; // start session so the CSRF token meta is emitted for the auth modals ?>
 <!DOCTYPE html>
 <html lang="en">
 

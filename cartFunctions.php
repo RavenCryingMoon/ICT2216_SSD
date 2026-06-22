@@ -61,9 +61,11 @@ function getProductById($id) {
     $db = Database::getInstance();
     $conn = $db->getConnection();
 
-    // Example database query
-    $query = "SELECT * FROM product WHERE product_id = $id";
-    $result = $conn->query($query);
+    // Parameterised query — never interpolate input directly into SQL.
+    $stmt = $conn->prepare("SELECT * FROM product WHERE product_id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
     return $result->fetch_assoc();  // Return product details as an associative array
 }

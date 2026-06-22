@@ -5,14 +5,15 @@ ini_set('display_errors', 0);
 
 require_once 'session_manager.php';
 require_once 'db.php';
+require_once 'csrf_helper.php';
 require_once 'vendor/autoload.php';
-
-use OTPHP\TOTP;
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(["success" => false, "message" => "Invalid request method."]);
     exit();
 }
+
+requireCsrf();
 
 if (!isset($_SESSION['reset_user_id']) || !isset($_SESSION['reset_user_email'])) {
     echo json_encode(["success" => false, "message" => "Invalid session state. Please restart password reset."]);

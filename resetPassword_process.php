@@ -9,7 +9,10 @@ require_once "db.php";
 
 try {
     require_once "session_manager.php";
-    
+    require_once "csrf_helper.php";
+
+    requireCsrf();
+
     // Check authorization flag
     if (!isset($_SESSION['reset_authorized_email'])) {
         throw new Exception("Unauthorized reset attempt. Please complete 2FA verification.");

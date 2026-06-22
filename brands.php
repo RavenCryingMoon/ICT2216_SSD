@@ -3,6 +3,7 @@ ini_set("display_errors", 1);
 ini_set("display_startup_errors", 1);
 error_reporting(E_ALL);
 
+require_once "session_manager.php"; // start session so the CSRF token meta is emitted for the auth modals
 require_once "db.php";
 $conn = Database::getInstance()->getConnection();
 
