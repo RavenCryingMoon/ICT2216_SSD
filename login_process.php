@@ -1,6 +1,5 @@
 <?php
 header("Content-Type: application/json"); // Set JSON response
-header("Access-Control-Allow-Origin: *"); // Allow cross-origin requests
 error_reporting(E_ALL);
 ini_set("display_errors", 0); // Change to 0 to prevent errors from being displayed in the output
 

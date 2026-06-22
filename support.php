@@ -1,5 +1,6 @@
 <?php
 require_once 'session_manager.php';
+require_once 'csrf_helper.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -39,6 +40,7 @@ require_once 'session_manager.php';
             <div class="support-card">
                 <h2>Open a New Ticket</h2>
                 <form action="support_process.php" method="POST">
+                    <?= getCsrfTokenField() ?>
                     <div class="form-group">
                         <label for="email">Contact Email</label>
                         <input type="email" id="email" name="email" required placeholder="name@example.com">

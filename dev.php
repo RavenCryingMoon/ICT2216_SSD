@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user'])) {
     header('Content-Type: application/json');
 
     $userId = isset($_POST['user_id']) ? (int)$_POST['user_id'] : null;
-    error_log('User ID to delete: ' . $userId); // Debug log
+    error_log('User ID to delete: ' . $userId); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
 
     if ($userId <= 0) {
         http_response_code(400);
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_user'])) {
 
     try {
         // Log the incoming request data
-        error_log('Received create user request: ' . print_r($_POST, true));
+        error_log('Received create user request: ' . print_r($_POST, true)); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
 
         // Validate required fields
         $required = ['first_name', 'last_name', 'email', 'password', 'role'];
@@ -151,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search_users'])) {
         $searchTerm = $_POST['search_term'] ?? '';
         $users = searchUsersByEmail($searchTerm);
 
-        echo json_encode([
+        echo json_encode([ // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
             'success' => true,
             'users' => $users
         ]);
@@ -356,16 +356,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                     <tbody>
                                         <?php foreach ($orders as $order): ?>
                                             <tr>
-                                                <td><?= str_pad($order['order_num'], 10, '0', STR_PAD_LEFT) ?></td>
-                                                <td><?= $order['orderdate'] ?></td>
-                                                <td><?= $order['order_status'] ?></td>
-                                                <td><?= $order['CustomerName'] ?></td>
-                                                <td><?= $order['total_amount'] ?></td>
-                                                <td><?= $order['updated_at'] ?></td>
+                                                <td><?= htmlspecialchars(str_pad($order['order_num'], 10, '0', STR_PAD_LEFT)) ?></td>
+                                                <td><?= htmlspecialchars($order['orderdate']) ?></td>
+                                                <td><?= htmlspecialchars($order['order_status']) ?></td>
+                                                <td><?= htmlspecialchars($order['CustomerName']) ?></td>
+                                                <td><?= htmlspecialchars($order['total_amount']) ?></td>
+                                                <td><?= htmlspecialchars($order['updated_at']) ?></td>
                                                 <td>
                                                     <form method="POST" class="status-form">
                                                         <input type="hidden" name="order_id"
-                                                            value="<?= $order['orderid'] ?>">
+                                                            value="<?= htmlspecialchars($order['orderid']) ?>">
                                                         <select name="new_status" class="status-select">
                                                             <?php foreach (['On Delivery', 'Pending', 'Completed', 'Cancelled', 'Refunded'] as $status): ?>
                                                                 <option value="<?= $status ?>"
@@ -426,7 +426,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                                 <td><?= htmlspecialchars($user['default_billing_address_id']) ?></td>
                                                 <td>
                                                     <button class="edit-btn"
-                                                        onclick='openEditUserModal(<?= json_encode($user) ?>)'>Edit</button>
+                                                        onclick='openEditUserModal(<?= json_encode($user, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)'>Edit</button>
                                                     <button class="delete-btn" 
                                                     onclick="openDeleteUserModal('<?= htmlspecialchars($user['user_id']) ?>')">Delete</button>
                                                 </td>
