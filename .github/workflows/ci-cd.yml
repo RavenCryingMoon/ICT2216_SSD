@@ -58,13 +58,18 @@ jobs:
       - name: Audit Composer dependencies for known CVEs
         run: composer audit
 
+      - name: Install Semgrep
+        run: pip install semgrep --upgrade --quiet
+
       - name: SAST scan with Semgrep (PHP + OWASP Top 10)
-        uses: semgrep/semgrep-action@v1
-        with:
-          config: >-
-            p/php
-            p/owasp-top-ten
-            p/secrets
+        run: |
+          semgrep scan \
+            --config p/php \
+            --config p/owasp-top-ten \
+            --config p/secrets \
+            --error \
+            --exclude vendor \
+            .
 
   # ── Job 3: Database Smoke Test ────────────────────────────────────────────
   test:
