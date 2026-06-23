@@ -10,10 +10,10 @@ $db = Database::getInstance()->getConnection();
 
 // Fetch Top 3 Latest Threads for Preview
 $thread_stmt = $db->query("
-    SELECT fp.post_id, fp.title, fp.created_at,
+    SELECT fp.public_id, fp.title, fp.created_at,
     (SELECT COUNT(*) FROM forum_replies fr WHERE fr.post_id = fp.post_id) AS reply_count
     FROM forum_posts fp
-    ORDER BY fp.created_at DESC 
+    ORDER BY fp.created_at DESC
     LIMIT 3
 ");
 $preview_threads = $thread_stmt ? $thread_stmt->fetch_all(MYSQLI_ASSOC) : [];
@@ -129,7 +129,7 @@ $preview_threads = $thread_stmt ? $thread_stmt->fetch_all(MYSQLI_ASSOC) : [];
                     <?php if (empty($preview_threads)): ?>
                         <p style="color: white; padding: 1rem;">No recent community activity.</p>
                     <?php else: foreach ($preview_threads as $t): ?>
-                        <a href="thread.php?id=<?php echo $t['post_id']; ?>" style="text-decoration: none; color: inherit; display: block; transition: background-color 0.2s ease;">
+                        <a href="forum_thread.php?id=<?php echo htmlspecialchars($t['public_id']); ?>" style="text-decoration: none; color: inherit; display: block; transition: background-color 0.2s ease;">
                             <div class="thread-item" style="padding: 1rem; border-radius: 8px;">
                                 <p class="thread-title"><?php echo htmlspecialchars($t['title']); ?></p>
                                 <p class="thread-meta"><?php echo $t['reply_count']; ?> replies · Started: <?php echo date('M j, Y', strtotime($t['created_at'])); ?></p>
