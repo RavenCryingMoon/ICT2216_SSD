@@ -80,8 +80,8 @@ try {
         if (strlen($body) < 5)
             throw new Exception('Post body is too short.');
 
-        $allowed = ['Camera Labs','Battery and Performance','Creators and Productivity','Everyday Essentials','General'];
-        if (!in_array($category, $allowed)) $category = 'General';
+        $allowed = ['General Discussion','Recommendations','Troubleshooting','Software/OS','Hardware/Repairs','Apps & Services','Accessories'];
+        if (!in_array($category, $allowed)) $category = 'General Discussion';
 
         $title    = htmlspecialchars(strip_tags($title));
         $body     = htmlspecialchars(strip_tags($body));
