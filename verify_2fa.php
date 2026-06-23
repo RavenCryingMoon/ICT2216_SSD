@@ -2,7 +2,9 @@
 require_once "session_manager.php";
 require_once "db.php";
 require_once "csrf_helper.php";
-require_once "totp_helper.php"; // in-house RFC 6238 TOTP (replaces spomky-labs/otphp)
+require 'vendor/autoload.php';
+
+use OTPHP\TOTP;
 
 if (!isset($_SESSION['2fa_pending']) || !$_SESSION['2fa_pending']) {
     header("Location: index.php");
