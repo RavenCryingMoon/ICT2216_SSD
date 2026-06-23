@@ -77,8 +77,8 @@ try {
 
         if (strlen($title) < 3 || strlen($title) > 255)
             throw new Exception('Title must be 3–255 characters.');
-        if (strlen($body) < 5)
-            throw new Exception('Post body is too short.');
+        if (strlen($body) < 5 || strlen($body) > 2000)
+            throw new Exception('Post body must be 5–2000 characters.');
 
         $allowed = ['General Discussion','Recommendations','Troubleshooting','Software/OS','Hardware/Repairs','Apps & Services','Accessories'];
         if (!in_array($category, $allowed)) $category = 'General Discussion';
@@ -126,7 +126,7 @@ try {
         $body     = trim($_POST['body'] ?? '');
 
         if (!ctype_xdigit($publicId) || strlen($publicId) !== 32) throw new Exception('Invalid post.');
-        if (strlen($body) < 2) throw new Exception('Reply is too short.');
+        if (strlen($body) < 2 || strlen($body) > 2000) throw new Exception('Reply must be 2–2000 characters.');
 
         // Resolve public_id → internal post_id
         $chk = $db->prepare('SELECT post_id FROM forum_posts WHERE public_id = ?');
