@@ -2,9 +2,9 @@
 require_once "session_manager.php";
 require_once "db.php";
 require_once "csrf_helper.php";
-require_once "totp_helper.php"; // in-house RFC 6238 TOTP (replaces spomky-labs/otphp)
-require 'vendor/autoload.php';  // still needed for the QR-code renderer below
+require 'vendor/autoload.php';
 
+use OTPHP\TOTP;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 
