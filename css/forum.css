@@ -50,8 +50,8 @@
     .post-category {
         font-size: var(--text-xs);
         padding: 2px var(--space-2);
-        background: var(--color-primary-highlight, #cedcd8);
-        color: var(--color-primary, #01696f);
+        background: var(--color-primary, #01696f);
+        color: #fff;
         border-radius: var(--radius-full);
         font-weight: 600;
     }
@@ -76,9 +76,71 @@
     }
     .post-delete-btn:hover { background: var(--color-error, #a12c7b); color: #fff; }
 
-    /* New Post Form */
-    .new-post-section { margin-top: var(--space-10); }
-    .new-post-section h2 { font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-4); }
+    .btn-new-thread {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        padding: var(--space-2) var(--space-5);
+        background: var(--color-primary, #01696f);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(1, 105, 111, 0.35);
+        transition: background var(--transition), box-shadow var(--transition);
+    }
+    .btn-new-thread:hover {
+        background: var(--color-primary-hover, #0c4e54);
+        box-shadow: 0 4px 14px rgba(1, 105, 111, 0.45);
+    }
+
+    .new-thread-overlay {
+        display: none;
+        position: fixed; inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 200;
+    }
+    .new-thread-overlay.active { display: block; }
+
+    .new-thread-modal {
+        display: none;
+        position: fixed;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(560px, 92vw);
+        background: #f9f8f5;
+        color: #28251d;
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        z-index: 201;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    }
+    .new-thread-modal.show { display: block; }
+
+    .new-thread-modal-header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: var(--space-5);
+    }
+    .new-thread-modal-header h2 { font-size: var(--text-lg); font-weight: 700; }
+
+    .new-thread-close-btn {
+        display: flex; align-items: center; justify-content: center;
+        width: 32px; height: 32px;
+        background: rgba(40, 37, 29, 0.07);
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1.2rem;
+        line-height: 1;
+        color: #28251d;
+        flex-shrink: 0;
+        transition: background var(--transition);
+    }
+    .new-thread-close-btn:hover { background: rgba(40, 37, 29, 0.15); }
+
     .forum-form { display: flex; flex-direction: column; gap: var(--space-3); }
     .forum-form select,
     .forum-form input[type="text"],
@@ -115,13 +177,23 @@
     .form-message.success { background: #d4dfcc; color: #1e3f0a; display: block; }
     .form-message.error { background: #e0ced7; color: #561740; display: block; }
 
-    /* Auth prompt */
     .auth-prompt { text-align: center; padding: var(--space-8); background: var(--color-surface, #f9f8f5); border-radius: var(--radius-lg); border: 1px dashed var(--color-border, #d4d1ca); color: var(--color-text-muted, #7a7974); }
     .auth-prompt a { color: var(--color-primary, #01696f); font-weight: 600; }
 
-    /* Empty state */
     .empty-state { text-align: center; padding: var(--space-16) var(--space-8); color: var(--color-text-muted, #7a7974); }
     .empty-state svg { margin-inline: auto; margin-bottom: var(--space-4); opacity: 0.4; }
+
+    @media (max-width: 700px) {
+        .forum-filter {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: var(--space-1);
+        }
+        .forum-filter::-webkit-scrollbar { display: none; }
+        .filter-btn { flex-shrink: 0; }
+    }
 
     @media (max-width: 600px) {
         .forum-page { padding: var(--space-6) var(--space-3); }

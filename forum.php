@@ -20,7 +20,7 @@ $stmt->execute();
 $posts = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 
-$categories = ['Camera Labs', 'Battery and Performance', 'Creators and Productivity', 'Everyday Essentials', 'General'];
+$categories = ['General Discussion', 'Recommendations', 'Troubleshooting', 'Software/OS', 'Hardware/Repairs', 'Apps & Services', 'Accessories'];
 $currentUser = $_SESSION['user_id'] ?? null;
 ?>
 <!DOCTYPE html>
@@ -39,6 +39,9 @@ $currentUser = $_SESSION['user_id'] ?? null;
     <main class="forum-page">
         <div class="forum-header">
             <h1>Community Forum</h1>
+            <?php if ($currentUser): ?>
+                <button class="btn-new-thread" id="openNewThread">+ New Thread</button>
+            <?php endif; ?>
         </div>
 
         <!-- Category Filter -->
@@ -86,30 +89,31 @@ $currentUser = $_SESSION['user_id'] ?? null;
             <?php endif; ?>
         </div>
 
-        <!-- New Post Form -->
-        <section class="new-post-section">
-            <h2>Start a New Thread</h2>
-            <?php if ($currentUser): ?>
-                <form class="forum-form" id="newPostForm">
-                    <?= getCsrfTokenField() ?>
-                    <select name="category" required>
-                        <option value="" disabled selected>Select a category</option>
-                        <?php foreach ($categories as $cat): ?>
-                            <option value="<?= htmlspecialchars($cat) ?>"><?= htmlspecialchars($cat) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <input type="text" name="title" placeholder="Thread title" required maxlength="255">
-                    <textarea name="body" placeholder="What's on your mind?" required maxlength="2000"></textarea>
-                    <button type="submit" class="btn-primary-forum">Post Thread</button>
-                    <div class="form-message" id="postResult"></div>
-                </form>
-            <?php else: ?>
-                <div class="auth-prompt">
-                    <p><a href="login.php">Log in</a> or <a href="register.php">register</a> to start a thread.</p>
-                </div>
-            <?php endif; ?>
-        </section>
     </main>
+
+    <?php if ($currentUser): ?>
+    <!-- New Thread Modal -->
+    <div class="new-thread-overlay" id="newThreadOverlay" style="display:none;"></div>
+    <div class="new-thread-modal" id="newThreadModal" role="dialog" aria-modal="true" aria-labelledby="newThreadTitle" style="display:none;">
+        <div class="new-thread-modal-header">
+            <h2 id="newThreadTitle">Start a New Thread</h2>
+            <button class="new-thread-close-btn" id="closeNewThread" aria-label="Close">&times;</button>
+        </div>
+        <form class="forum-form" id="newPostForm">
+            <?= getCsrfTokenField() ?>
+            <select name="category" required>
+                <option value="" disabled selected>Select a category</option>
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= htmlspecialchars($cat) ?>"><?= htmlspecialchars($cat) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <input type="text" name="title" placeholder="Thread title" required maxlength="255">
+            <textarea name="body" placeholder="What's on your mind?" required maxlength="2000"></textarea>
+            <button type="submit" class="btn-primary-forum">Post Thread</button>
+            <div class="form-message" id="postResult"></div>
+        </form>
+    </div>
+    <?php endif; ?>
 
     <?php include 'inc/footer.php'; ?>
 

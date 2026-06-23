@@ -1,3 +1,27 @@
+// New Thread Modal
+const openNewThread  = document.getElementById('openNewThread');
+const newThreadModal   = document.getElementById('newThreadModal');
+const newThreadOverlay = document.getElementById('newThreadOverlay');
+const closeNewThread = document.getElementById('closeNewThread');
+
+function openModal() {
+    newThreadModal.style.display = 'block';
+    newThreadOverlay.style.display = 'block';
+}
+function closeModal() {
+    newThreadModal.style.display = 'none';
+    newThreadOverlay.style.display = 'none';
+}
+
+if (openNewThread) {
+    openNewThread.addEventListener('click', openModal);
+    closeNewThread.addEventListener('click', closeModal);
+    newThreadOverlay.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+}
+
 // Category filter
 document.getElementById('categoryFilter').addEventListener('click', function(e) {
     const btn = e.target.closest('.filter-btn');
