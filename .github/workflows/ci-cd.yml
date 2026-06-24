@@ -180,43 +180,37 @@ jobs:
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
 
-  # ── Job 5: Deploy to EC2 (push to main only) ─────────────────────────────
-  # deploy:
-  #   name: Deploy to EC2
-  #   runs-on: ubuntu-latest
-  #   needs: test
-  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+# ── Job 5: Deploy Docker image to EC2 (push to main only) ───────────────
+  deploy:
+    name: Deploy to EC2
+    runs-on: ubuntu-latest
+    needs: [docker]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
+    steps:
+      - name: Set up SSH agent with EC2 key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
 
-  #     - name: Set up SSH agent with EC2 key
-  #       uses: webfactory/ssh-agent@v0.9.0
-  #       with:
-  #         ssh-private-key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+      - name: Add EC2 to known hosts
+        run: ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
 
-  #     - name: Add EC2 to known hosts
-  #       run: ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+      - name: Lowercase image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
-  #     - name: Sync files to EC2 via rsync
-  #       run: |
-  #         rsync -avz --delete \
-  #           --exclude='.git/' \
-  #           --exclude='.github/' \
-  #           --exclude='.env' \
-  #           --exclude='vendor/' \
-  #           --exclude='node_modules/' \
-  #           --exclude='db/' \
-  #           ./ ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:${{ secrets.EC2_DEPLOY_PATH }}/
-
-  #     - name: Run post-deploy steps on EC2
-  #       run: |
-  #         ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} "
-  #           set -e
-  #           cd ${{ secrets.EC2_DEPLOY_PATH }}
-  #           composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
-  #           sudo chown -R www-data:www-data .
-  #           sudo chmod -R 755 .
-  #           sudo systemctl reload apache2
-  #         "
+      - name: Pull and restart Docker container on EC2
+        run: |
+          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << ENDSSH
+          set -e
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull ${{ env.IMAGE }}:${{ github.sha }}
+          docker stop prism-app 2>/dev/null || true
+          docker rm   prism-app 2>/dev/null || true
+          docker run -d \
+            --name prism-app \
+            --restart unless-stopped \
+            -p 80:80 \
+            --env-file ${{ secrets.EC2_DEPLOY_PATH }}/.env \
+            ${{ env.IMAGE }}:${{ github.sha }}
+          ENDSSH
