@@ -26,7 +26,7 @@ if (isset($_SESSION['register_attempts']) && $_SESSION['register_attempts'] >= 5
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
         ob_end_clean();
-        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token.']);
+        echo json_encode(['success' => false, 'message' => 'Your session has expired. Please refresh the page and try again.']);
         exit();
     }
 }
