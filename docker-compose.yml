@@ -3,6 +3,7 @@ services:
     build: .
     ports:
       - "8080:80"
+      - "8443:443"
     environment:
       DB_HOST: db
       DB_USER: prism
@@ -11,6 +12,7 @@ services:
       DB_PORT: "3306"
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_PUBLIC_KEY: ${STRIPE_PUBLIC_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
