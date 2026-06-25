@@ -95,7 +95,14 @@ try {
             ];
         }
 
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        // Detect HTTPS, honoring a TLS-terminating proxy / load balancer (e.g.
+        // an AWS ALB) which forwards the original scheme in X-Forwarded-Proto.
+        // Without this, TLS terminated at the ALB makes PHP see plain http and
+        // build an http:// success_url, which Stripe may reject or downgrade.
+        $forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || strtolower(trim(explode(',', $forwardedProto)[0])) === 'https';
+        $scheme = $isHttps ? 'https' : 'http';
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
         $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
         $baseUrl = $scheme . '://' . $host . $basePath;

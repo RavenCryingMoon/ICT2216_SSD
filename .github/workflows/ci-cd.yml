@@ -211,6 +211,7 @@ jobs:
             --name prism-app \
             --restart unless-stopped \
             -p 80:80 \
+            -p 443:443 \
             --env-file ${{ secrets.EC2_DEPLOY_PATH }}/.env \
             ${{ env.IMAGE }}:${{ github.sha }}
           ENDSSH

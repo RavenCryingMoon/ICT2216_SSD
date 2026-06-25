@@ -14,6 +14,15 @@ RUN docker-php-ext-install mysqli pdo_mysql && docker-php-ext-enable mysqli
 RUN a2enmod rewrite
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
+# Enable HTTPS. No domain is available, so this uses a self-signed ("snakeoil")
+# certificate: traffic is encrypted, but browsers show a trust warning. For a
+# CA-signed cert (no warning) put a domain in front and use Let's Encrypt/ACM.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ssl-cert \
+    && rm -rf /var/lib/apt/lists/* \
+    && a2enmod ssl \
+    && a2ensite default-ssl
+
 WORKDIR /var/www/html
 
 # App source first, then vendor/ from the build stage
@@ -22,4 +31,4 @@ COPY --from=vendor /app/vendor /var/www/html/vendor
 
 RUN chown -R www-data:www-data /var/www/html
 
-EXPOSE 80
+EXPOSE 80 443
