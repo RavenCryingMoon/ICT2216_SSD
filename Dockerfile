@@ -23,6 +23,26 @@ RUN apt-get update \
     && a2enmod ssl \
     && a2ensite default-ssl
 
+# Redirect HTTP -> HTTPS on the port-80 vhost so the secure session cookie
+# always works (plain HTTP drops the secure cookie -> broken session + CSRF
+# failures). Excludes:
+#   - /webhook.php  : Stripe (test mode) calls this over HTTP; it would reject
+#                     our self-signed cert over HTTPS.
+#   - localhost / 127.0.0.1 : local compose dev maps HTTP to 8080, so leave it.
+RUN printf '%s\n' \
+    '<VirtualHost *:80>' \
+    '    ServerAdmin webmaster@localhost' \
+    '    DocumentRoot /var/www/html' \
+    '    ErrorLog ${APACHE_LOG_DIR}/error.log' \
+    '    CustomLog ${APACHE_LOG_DIR}/access.log combined' \
+    '    RewriteEngine On' \
+    '    RewriteCond %{HTTP_HOST} !^localhost [NC]' \
+    '    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1' \
+    '    RewriteCond %{REQUEST_URI} !^/webhook\.php' \
+    '    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]' \
+    '</VirtualHost>' \
+    > /etc/apache2/sites-available/000-default.conf
+
 WORKDIR /var/www/html
 
 # App source first, then vendor/ from the build stage

@@ -50,7 +50,7 @@ function requireCsrf() {
     if (!validateCsrfToken(getRequestCsrfToken())) {
         http_response_code(403);
         header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'message' => 'Invalid or missing CSRF token.']);
+        echo json_encode(['success' => false, 'message' => 'Your session has expired. Please refresh the page and try again.']);
         exit();
     }
 }
