@@ -5,5 +5,8 @@
         "spomky-labs/otphp": "^11.5",
         "chillerlan/php-qrcode": "^6.0",
         "phpmailer/phpmailer": "^7.1"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "*"
     }
 }
