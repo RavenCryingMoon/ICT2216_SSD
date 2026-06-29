@@ -61,8 +61,8 @@ require_once 'csrf_helper.php';
                 <h2>Check Ticket Status</h2>
                 <form action="support.php" method="GET">
                     <div class="form-group">
-                        <label for="ticket_id">Ticket ID</label>
-                        <input type="number" id="ticket_id" name="ticket_id" required placeholder="e.g. 123">
+                        <label for="ticket_token">Ticket Token</label>
+                        <input type="text" id="ticket_token" name="ticket_token" required placeholder="32-character token from your confirmation" maxlength="32">
                     </div>
                     <div class="form-group">
                         <label for="check_email">Email</label>
@@ -72,12 +72,12 @@ require_once 'csrf_helper.php';
                 </form>
 
                 <?php
-                if (isset($_GET['ticket_id']) && isset($_GET['check_email'])) {
+                if (isset($_GET['ticket_token']) && isset($_GET['check_email'])) {
                     require_once 'db.php';
                     $db = Database::getInstance()->getConnection();
-                    $stmt = $db->prepare("SELECT * FROM support_tickets WHERE ticket_id = ? AND email = ?");
-                    $ticket_id = (int)$_GET['ticket_id'];
-                    $stmt->bind_param("is", $ticket_id, $_GET['check_email']);
+                    $token = preg_replace('/[^a-f0-9]/', '', strtolower(trim($_GET['ticket_token'])));
+                    $stmt = $db->prepare("SELECT * FROM support_tickets WHERE public_token = ? AND email = ?");
+                    $stmt->bind_param("ss", $token, $_GET['check_email']);
                     $stmt->execute();
                     $res = $stmt->get_result();
                     if ($res->num_rows > 0) {

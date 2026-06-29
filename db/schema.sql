@@ -207,11 +207,13 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 -- Support Tickets table
 CREATE TABLE IF NOT EXISTS support_tickets (
     ticket_id INT AUTO_INCREMENT PRIMARY KEY,
+    public_token CHAR(32) NOT NULL,
     email VARCHAR(255) NOT NULL,
     subject VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
     status VARCHAR(50) DEFAULT 'Open',
     admin_reply TEXT DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_support_public_token (public_token)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,18 +1,23 @@
 <?php
-// Add error reporting to help debug
 ini_set('display_errors', 0);
 ini_set('display_startup_errors', 0);
 ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
+require_once '../session_manager.php';
+require_once '../csrf_helper.php';
 require_once '../devFunctions.php';
 header('Content-Type: application/json');
+
+checkAdminAccess();
 
 try {
     // Check if the request is a POST request
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         throw new Exception("Invalid request method");
     }
+
+    requireCsrf();
 
     // Check if the action is 'delete_product'
     if (!isset($_POST['action']) || $_POST['action'] !== 'delete_product') {

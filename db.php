@@ -21,7 +21,8 @@ class Database {
         );
 
         if ($this->conn->connect_error) {
-            die("Connection failed: " . $this->conn->connect_error);
+            error_log("Database connection failed: " . $this->conn->connect_error);
+            die("An error occurred. Please try again later.");
         }
 
         // Set charset to UTF-8

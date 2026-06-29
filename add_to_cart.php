@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'session_manager.php';
 header('Content-Type: application/json');
 require_once 'csrf_helper.php';
 requireCsrf();
