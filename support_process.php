@@ -27,12 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $db = Database::getInstance()->getConnection();
-    $stmt = $db->prepare("INSERT INTO support_tickets (email, subject, message) VALUES (?, ?, ?)");
+    $publicToken = bin2hex(random_bytes(16));
+    $stmt = $db->prepare("INSERT INTO support_tickets (public_token, email, subject, message) VALUES (?, ?, ?, ?)");
     if ($stmt) {
-        $stmt->bind_param("sss", $email, $subject, $message);
+        $stmt->bind_param("ssss", $publicToken, $email, $subject, $message);
         if ($stmt->execute()) {
-            $ticket_id = $stmt->insert_id;
-            $_SESSION['support_msg'] = "Your support ticket has been submitted. Your Ticket ID is: " . $ticket_id . ". Please save this ID to check your ticket status.";
+            $_SESSION['support_msg'] = "Your support ticket has been submitted. Your Ticket Token is: " . $publicToken . ". Please save this token to check your ticket status.";
         } else {
             $_SESSION['support_error'] = "Failed to submit ticket. Please try again.";
         }

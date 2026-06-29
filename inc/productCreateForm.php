@@ -1,15 +1,17 @@
 <?php
-// Add error reporting to help debug
 ini_set('display_errors', 0);
 ini_set('display_startup_errors', 0);
 ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
-// Include the file with the createProduct function
+require_once '../session_manager.php';
+require_once '../csrf_helper.php';
 include_once '../devFunctions.php';
 
-// Check if the form is submitted 
+checkAdminAccess();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create_product') {
+    requireCsrf();
     try {
         // Log the received data for debugging
         error_log("Received form data: " . print_r($_POST, true));
@@ -41,14 +43,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 }
             }
             
-            // Validate file type
+            // Validate file extension
             $fileType = strtolower(pathinfo($targetFilePath, PATHINFO_EXTENSION));
             $allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-            
             if (!in_array($fileType, $allowedTypes)) {
                 throw new Exception("Only JPG, JPEG, PNG, GIF, and WEBP files are allowed.");
-            } 
-            
+            }
+
+            // Validate actual MIME type (prevents renamed webshells)
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mimeType = finfo_file($finfo, $_FILES['image_file']['tmp_name']);
+            finfo_close($finfo);
+            $allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!in_array($mimeType, $allowedMimes)) {
+                throw new Exception("Invalid image file content. Only image files are accepted.");
+            }
+
             // Move uploaded file
             if (!move_uploaded_file($_FILES['image_file']['tmp_name'], $targetFilePath)) {
                 throw new Exception("Failed to upload image: " . error_get_last()['message']);

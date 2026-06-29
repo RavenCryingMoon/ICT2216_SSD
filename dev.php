@@ -1,6 +1,7 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+ini_set('display_errors', 0);
+ini_set('display_startup_errors', 0);
+ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
 // Log to a custom file to isolate these errors
@@ -12,6 +13,7 @@ error_log('POST data: ' . print_r($_POST, true));
 // session_start();
 require_once "devFunctions.php";
 require_once "session_manager.php";
+require_once "csrf_helper.php";
 
 // if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
 //     header("Location: index.php");
@@ -52,6 +54,7 @@ $orders = getOrders();
 
 // Handle status update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
+    requireCsrf();
     $orderId = $_POST['order_id'];
     $newStatus = $_POST['new_status'];
     updateOrderStatus($orderId, $newStatus);
@@ -217,6 +220,7 @@ $loginAttempts = getLoginAttempts();
 $supportTickets = getSupportTickets();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_2fa'])) {
+    requireCsrf();
     $userId = $_POST['user_id'];
     removeUser2FA($userId);
     header("Location: dev.php");
@@ -224,6 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_2fa'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply_ticket'])) {
+    requireCsrf();
     replyTicket($_POST['ticket_id'], $_POST['admin_reply'], $_POST['status']);
     header("Location: dev.php#support");
     exit;
@@ -231,11 +236,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply_ticket'])) {
 
 // Handle moderations
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_review'])) {
+    requireCsrf();
     deleteReview($_POST['review_id']);
     header("Location: dev.php");
     exit();
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post'])) {
+    requireCsrf();
     deleteForumPost($_POST['post_id']);
     header("Location: dev.php");
     exit();
@@ -287,19 +294,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                         <section class="products-grid">
                             <div class="product-card">
                                 <h3>Total Users</h3>
-                                <p class="price"><?= $dashboardMetrics['total_users'] ?></p>
+                                <p class="price"><?= htmlspecialchars($dashboardMetrics['total_users']) ?></p>
                             </div>
                             <div class="product-card">
                                 <h3>Active 2FA Users</h3>
-                                <p class="price"><?= $dashboardMetrics['active_2fa'] ?></p>
+                                <p class="price"><?= htmlspecialchars($dashboardMetrics['active_2fa']) ?></p>
                             </div>
                             <div class="product-card">
                                 <h3>Total Orders</h3>
-                                <p class="price"><?= $dashboardMetrics['total_orders'] ?></p>
+                                <p class="price"><?= htmlspecialchars($dashboardMetrics['total_orders']) ?></p>
                             </div>
                             <div class="product-card">
                                 <h3>Security Events Logged</h3>
-                                <p class="price"><?= $dashboardMetrics['failed_2fa'] ?></p>
+                                <p class="price"><?= htmlspecialchars($dashboardMetrics['failed_2fa']) ?></p>
                             </div>
                         </section>
                     </div>
@@ -364,6 +371,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                                 <td><?= htmlspecialchars($order['updated_at']) ?></td>
                                                 <td>
                                                     <form method="POST" class="status-form">
+                                                        <?php echo getCsrfTokenField(); ?>
                                                         <input type="hidden" name="order_id"
                                                             value="<?= htmlspecialchars($order['orderid']) ?>">
                                                         <select name="new_status" class="status-select">
@@ -460,15 +468,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                     <tbody>
                                         <?php foreach ($reviews as $rev): ?>
                                             <tr>
-                                                <td><?= $rev['review_id'] ?></td>
+                                                <td><?= htmlspecialchars($rev['review_id']) ?></td>
                                                 <td><?= htmlspecialchars($rev['email']) ?></td>
                                                 <td><?= htmlspecialchars($rev['brand'] . ' ' . $rev['model']) ?></td>
-                                                <td><?= $rev['rating'] ?> / 5</td>
+                                                <td><?= htmlspecialchars($rev['rating']) ?> / 5</td>
                                                 <td><?= htmlspecialchars($rev['title']) ?><br><small><?= htmlspecialchars($rev['body']) ?></small></td>
-                                                <td><?= $rev['created_at'] ?></td>
+                                                <td><?= htmlspecialchars($rev['created_at']) ?></td>
                                                 <td>
                                                     <form method="POST" onsubmit="return confirm('Delete this review?');" style="display:inline;">
-                                                        <input type="hidden" name="review_id" value="<?= $rev['review_id'] ?>">
+                                                        <?php echo getCsrfTokenField(); ?>
+                                                        <input type="hidden" name="review_id" value="<?= htmlspecialchars($rev['review_id']) ?>">
                                                         <button type="submit" name="delete_review" class="delete-btn">Delete</button>
                                                     </form>
                                                 </td>
@@ -501,14 +510,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                     <tbody>
                                         <?php foreach ($forumPosts as $post): ?>
                                             <tr>
-                                                <td><?= $post['post_id'] ?></td>
+                                                <td><?= htmlspecialchars($post['post_id']) ?></td>
                                                 <td><?= htmlspecialchars($post['email']) ?></td>
                                                 <td><?= htmlspecialchars($post['category']) ?></td>
                                                 <td><?= htmlspecialchars($post['title']) ?></td>
-                                                <td><?= $post['created_at'] ?></td>
+                                                <td><?= htmlspecialchars($post['created_at']) ?></td>
                                                 <td>
                                                     <form method="POST" onsubmit="return confirm('Delete this post?');" style="display:inline;">
-                                                        <input type="hidden" name="post_id" value="<?= $post['post_id'] ?>">
+                                                        <?php echo getCsrfTokenField(); ?>
+                                                        <input type="hidden" name="post_id" value="<?= htmlspecialchars($post['post_id']) ?>">
                                                         <button type="submit" name="delete_forum_post" class="delete-btn">Delete</button>
                                                     </form>
                                                 </td>
@@ -541,7 +551,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                     <tbody>
                                         <?php foreach ($surveys as $surv): ?>
                                             <tr>
-                                                <td><?= $surv['survey_id'] ?></td>
+                                                <td><?= htmlspecialchars($surv['survey_id']) ?></td>
                                                 <td><?= htmlspecialchars($surv['email'] ?? 'Guest') ?></td>
                                                 <td><?= htmlspecialchars($surv['usage_type']) ?></td>
                                                 <td><?= htmlspecialchars($surv['budget']) ?></td>
@@ -576,12 +586,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                     <tbody>
                                         <?php foreach ($auditLogs as $log): ?>
                                             <tr>
-                                                <td><?= $log['log_id'] ?></td>
+                                                <td><?= htmlspecialchars($log['log_id']) ?></td>
                                                 <td><?= htmlspecialchars($log['admin_email'] ?? 'System/Deleted') ?></td>
                                                 <td><?= htmlspecialchars($log['action']) ?></td>
                                                 <td><?= htmlspecialchars($log['target_table']) ?> ID: <?= htmlspecialchars($log['target_id'] ?? 'N/A') ?></td>
                                                 <td><?= htmlspecialchars($log['ip_address']) ?></td>
-                                                <td><?= $log['created_at'] ?></td>
+                                                <td><?= htmlspecialchars($log['created_at']) ?></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
@@ -611,7 +621,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                     <tbody>
                                         <?php foreach ($loginAttempts as $log): ?>
                                             <tr>
-                                                <td><?= $log['log_id'] ?></td>
+                                                <td><?= htmlspecialchars($log['log_id']) ?></td>
                                                 <td><?= htmlspecialchars($log['target_email'] ?? 'Unknown/Not found') ?></td>
                                                 <td>
                                                     <span style="color: <?= strpos($log['action'], 'success') !== false ? '#00e68a' : '#d42323' ?>;">
@@ -620,7 +630,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                                 </td>
                                                 <td><?= htmlspecialchars($log['details']) ?></td>
                                                 <td><?= htmlspecialchars($log['ip_address']) ?></td>
-                                                <td><?= $log['created_at'] ?></td>
+                                                <td><?= htmlspecialchars($log['created_at']) ?></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
@@ -661,7 +671,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_forum_post']))
                                             <td>
                                                 <?php if ($ticket['status'] === 'Open'): ?>
                                                     <form method="POST" style="display:inline;">
-                                                        <input type="hidden" name="ticket_id" value="<?= $ticket['ticket_id'] ?>">
+                                                        <?php echo getCsrfTokenField(); ?>
+                                                        <input type="hidden" name="ticket_id" value="<?= htmlspecialchars($ticket['ticket_id']) ?>">
                                                         <textarea name="admin_reply" placeholder="Write reply..." required style="width:100%; margin-bottom:5px;"></textarea>
                                                         <select name="status" style="width:100%; margin-bottom:5px;">
                                                             <option value="Resolved">Resolved</option>

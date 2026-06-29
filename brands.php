@@ -66,9 +66,7 @@ if ($selectedBrand !== null && $selectedBrand !== "") {
                 <?php while ($phone = mysqli_fetch_assoc($resultProduct)):
                     $colour = json_decode($phone["colour"]); ?>
                     <div class="product-card">
-                        <img src="<?php echo $phone[
-                            "image_url"
-                        ]; ?>" alt="<?php echo $phone["model"]; ?>"
+                        <img src="<?php echo htmlspecialchars(strip_tags($phone["image_url"])); ?>" alt="<?php echo htmlspecialchars(strip_tags($phone["model"])); ?>"
                             class="product-image">
                         <h3><?php echo htmlspecialchars(
                             $phone["model"],

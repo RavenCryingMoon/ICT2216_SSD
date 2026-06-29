@@ -152,11 +152,11 @@ try {
     <link rel="stylesheet" href="css/checkout.css">
     <script defer src="js/checkout.js"></script>
 </head>
-<body data-user-points="<?php echo $userPoints; ?>"
-      data-subtotal="<?php echo $_SESSION["subtotal"]; ?>"
-      data-shipping-fee="<?php echo $_SESSION["shipping_fee"]; ?>"
-      data-duties-fee="<?php echo $_SESSION["duties_fee"]; ?>"
-      data-tax="<?php echo $_SESSION["tax"]; ?>">
+<body data-user-points="<?php echo htmlspecialchars($userPoints); ?>"
+      data-subtotal="<?php echo htmlspecialchars($_SESSION["subtotal"] ?? '0'); ?>"
+      data-shipping-fee="<?php echo htmlspecialchars($_SESSION["shipping_fee"] ?? '0'); ?>"
+      data-duties-fee="<?php echo htmlspecialchars($_SESSION["duties_fee"] ?? '0'); ?>"
+      data-tax="<?php echo htmlspecialchars($_SESSION["tax"] ?? '0'); ?>">
 
     <header role="banner">
         <?php include "inc/banner.php"; ?>
@@ -172,7 +172,7 @@ try {
     <?php if ($hasError): ?>
         <script>
             // Show a simple alert with the error message
-            alert("Error: <?php echo addslashes($errorMessage); ?>");
+            alert(<?php echo json_encode("Error: " . $errorMessage); ?>);
             // Redirect to appropriate page based on error
             <?php if (strpos($errorMessage, "log in") !== false): ?>
                 window.location.href = "login.php";
@@ -323,7 +323,7 @@ try {
                         </div>
 
                         <div class="points-section">
-                            <p>You have <strong><?php echo $userPoints; ?></strong> points.</p>
+                            <p>You have <strong><?php echo htmlspecialchars($userPoints); ?></strong> points.</p>
                             <?php if ($userPoints > 0): ?>
                                 <div class="use-points-toggle">
                                     <label class="toggle-label">
@@ -336,7 +336,7 @@ try {
                                     <label for="pointsToUse">Enter points to use:</label>
                                     <input type="number" id="pointsToUse" name="points_to_use"
                                         min="0"
-                                        max="<?php echo $userPoints; ?>"
+                                        max="<?php echo htmlspecialchars($userPoints); ?>"
                                         value="0">
                                     <p>Discount: <span id="discountAmount">S$0.00</span></p>
                                 </div>
@@ -376,22 +376,12 @@ try {
             <?php endforeach; ?>
 
             <div class="price-summary">
-                <p>Subtotal: <span>S$<?php echo $_SESSION[
-                    "subtotal"
-                ]; ?></span></p>
-                <p>Duties: <span>S$<?php echo $_SESSION[
-                    "duties_fee"
-                ]; ?></span></p>
-                <p>Estimated Tax: <span>S$<?php echo $_SESSION[
-                    "tax"
-                ]; ?></span></p>
-                <p>Estimated Shipping: <span>S$<?php echo $_SESSION[
-                    "shipping_fee"
-                ]; ?></span></p>
+                <p>Subtotal: <span>S$<?php echo htmlspecialchars($_SESSION["subtotal"] ?? '0'); ?></span></p>
+                <p>Duties: <span>S$<?php echo htmlspecialchars($_SESSION["duties_fee"] ?? '0'); ?></span></p>
+                <p>Estimated Tax: <span>S$<?php echo htmlspecialchars($_SESSION["tax"] ?? '0'); ?></span></p>
+                <p>Estimated Shipping: <span>S$<?php echo htmlspecialchars($_SESSION["shipping_fee"] ?? '0'); ?></span></p>
                 <hr>
-                <p class="total">Total: <span>S$<?php echo $_SESSION[
-                    "total"
-                ]; ?></span></p>
+                <p class="total">Total: <span>S$<?php echo htmlspecialchars($_SESSION["total"] ?? '0'); ?></span></p>
             </div>
         </aside>
     </main>

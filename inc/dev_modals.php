@@ -4,6 +4,7 @@
     <h2>Create New Product</h2>
     <form id="product-create-form" method="POST" action="inc/productCreateForm.php" enctype="multipart/form-data">
         <input type="hidden" name="action" value="create_product">
+        <?php echo getCsrfTokenField(); ?>
         <label for="product-brand">Product Brand</label>
         <input type="text" id="product-brand" name="brand" required maxlength="50">
         <label for="product-model">Product Model</label>
@@ -31,6 +32,7 @@
     <h2>Edit Product</h2>
     <form id="product-edit-form" method="POST" action="inc/productEditForm.php" enctype="multipart/form-data">
         <input type="hidden" name="action" value="edit_product">
+        <?php echo getCsrfTokenField(); ?>
         <input type="hidden" id="edit-product-id" name="product_id">        
         <label for="edit-product-brand">Product Brand</label>
         <input type="text" id="edit-product-brand" name="brand" required maxlength="50">        
@@ -63,6 +65,7 @@
     <p>Are you sure you want to delete this product? You cannot undo this action.</p>
     <form id="product-delete-form" method="POST" action="inc/productDeleteForm.php">
         <input type="hidden" name="action" value="delete_product">
+        <?php echo getCsrfTokenField(); ?>
         <input type="hidden" id="delete-product-id" name="product_id">
         <div class="form-actions">
             <button type="button" class="cancel-btn" id="cancel-product-delete">Cancel</button>

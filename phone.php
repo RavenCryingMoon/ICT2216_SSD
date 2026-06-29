@@ -52,19 +52,15 @@ $spec = json_decode($product["specs"]);
         <?php include "inc/login.php"; ?>
 
         <div class="content">
-            <div class="phone-container" data-product-id="<?php echo $product[
-                "product_id"
-            ]; ?>">
+            <div class="phone-container" data-product-id="<?php echo htmlspecialchars($product["product_id"]); ?>">
                 <div class="phone-image-section">
-                    <img src="<?php echo $product[
-                        "image_url"
-                    ]; ?>" alt="<?php echo $product["model"]; ?>"
+                    <img src="<?php echo htmlspecialchars(strip_tags($product["image_url"])); ?>" alt="<?php echo htmlspecialchars(strip_tags($product["model"])); ?>"
                         class="main-phone-image">
                 </div>
                 <div class="phone-details-section">
-                    <h1><?php echo $product["brand"] .
+                    <h1><?php echo htmlspecialchars(strip_tags($product["brand"])) .
                         " " .
-                        $product["model"]; ?></h1>
+                        htmlspecialchars(strip_tags($product["model"])); ?></h1>
 
                     <div class="phone-price">
                         <span class="price">S$<?php echo number_format(
@@ -76,7 +72,7 @@ $spec = json_decode($product["specs"]);
                         <label>Color</label>
                         <div class="color-options">
                             <?php foreach ($colour as $color): ?>
-                                <button><?php echo $color; ?></button>
+                                <button><?php echo htmlspecialchars(strip_tags($color)); ?></button>
                             <?php endforeach; ?>
                         </div>
                     </div>
@@ -85,7 +81,7 @@ $spec = json_decode($product["specs"]);
                         <label>Capacity</label>
                         <div class="capacity-options">
                             <?php foreach ($capacity as $cap): ?>
-                                <button><?php echo $cap; ?></button>
+                                <button><?php echo htmlspecialchars(strip_tags($cap)); ?></button>
                             <?php endforeach; ?>
                         </div>
                     </div>
@@ -108,9 +104,7 @@ $spec = json_decode($product["specs"]);
                     </div>
 
                     <!-- Reviews Section – populated by JS fetch below -->
-                    <div class="phone-reviews" data-product-id="<?php echo $product[
-                        "product_id"
-                    ]; ?>">
+                    <div class="phone-reviews" data-product-id="<?php echo htmlspecialchars($product["product_id"]); ?>">
                         <div class="reviews-header">
                             <h2>Community Reviews</h2>
                             <a href="community.php" class="reviews-link">Visit forums</a>
