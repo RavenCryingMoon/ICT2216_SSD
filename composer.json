@@ -7,6 +7,6 @@
         "phpmailer/phpmailer": "^7.1"
     },
     "require-dev": {
-        "phpunit/phpunit": "*"
+        "phpunit/phpunit": "^10"
     }
 }
