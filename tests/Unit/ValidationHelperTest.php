@@ -14,7 +14,7 @@ final class ValidationHelperTest extends TestCase
     public function testInvalidEmailThrowsException(): void
     {
         $this->expectException(Exception::class);
-        validateEmail('invalid-email');
+        validateEmail('not-an-email');
     }
 
     public function testValidNamePasses(): void
