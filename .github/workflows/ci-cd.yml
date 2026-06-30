@@ -135,11 +135,91 @@ jobs:
             echo "SMTP_FROM=noreply@prism.com"
           } > .env
 
-      - name: Import schema into CI database
-        run: mysql -h 127.0.0.1 -u root -pci_password prism_db < db/schema.sql
+      - name: "[DB Test 1] Verify database is accessible"
+        run: |
+          mysql -h 127.0.0.1 -u root -pci_password -e "SHOW DATABASES LIKE 'prism_db';" | grep -q prism_db
+          echo "Database 'prism_db' is accessible"
 
-      - name: Import seed data into CI database
-        run: mysql -h 127.0.0.1 -u root -pci_password prism_db < db/seed.sql
+      - name: "[DB Test 2] Apply schema.sql and verify all tables created"
+        run: |
+          mysql -h 127.0.0.1 -u root -pci_password prism_db < db/schema.sql
+          TABLES=$(mysql -h 127.0.0.1 -u root -pci_password prism_db -sNe "SHOW TABLES;")
+          for t in users addresses product cart cart_items payments orders order_details \
+                   forum_posts forum_replies reviews survey_responses \
+                   user_2fa user_2fa_backup_codes audit_logs support_tickets; do
+            echo "$TABLES" | grep -qx "$t" || { echo "FAIL: table '$t' missing after schema.sql"; exit 1; }
+          done
+          echo "All 16 tables created by schema.sql"
+
+      - name: "[DB Test 3] Apply seed.sql and verify data populated"
+        run: |
+          mysql -h 127.0.0.1 -u root -pci_password prism_db < db/seed.sql
+          PRODUCT_COUNT=$(mysql -h 127.0.0.1 -u root -pci_password prism_db -sNe "SELECT COUNT(*) FROM product;")
+          USER_COUNT=$(mysql -h 127.0.0.1 -u root -pci_password prism_db -sNe "SELECT COUNT(*) FROM users;")
+          [ "$PRODUCT_COUNT" -ge 8 ] || { echo "FAIL: expected >=8 products, got $PRODUCT_COUNT"; exit 1; }
+          [ "$USER_COUNT"    -ge 4 ] || { echo "FAIL: expected >=4 users, got $USER_COUNT"; exit 1; }
+          echo "seed.sql: $PRODUCT_COUNT products and $USER_COUNT users inserted"
+
+      - name: "[DB Test 4a] Apply forceschema.sql and verify tables recreated"
+        run: |
+          mysql -h 127.0.0.1 -u root -pci_password prism_db < db/forceschema.sql
+          TABLES=$(mysql -h 127.0.0.1 -u root -pci_password prism_db -sNe "SHOW TABLES;")
+          for t in users addresses product cart cart_items payments orders order_details \
+                   forum_posts forum_replies reviews survey_responses \
+                   user_2fa user_2fa_backup_codes audit_logs support_tickets; do
+            echo "$TABLES" | grep -qx "$t" || { echo "FAIL: table '$t' missing after forceschema.sql"; exit 1; }
+          done
+          echo "forceschema.sql: all tables dropped and recreated successfully"
+
+      - name: "[DB Test 4b] Apply forceseed.sql and verify data re-seeded"
+        run: |
+          mysql -h 127.0.0.1 -u root -pci_password prism_db < db/forceseed.sql
+          PRODUCT_COUNT=$(mysql -h 127.0.0.1 -u root -pci_password prism_db -sNe "SELECT COUNT(*) FROM product;")
+          USER_COUNT=$(mysql -h 127.0.0.1 -u root -pci_password prism_db -sNe "SELECT COUNT(*) FROM users;")
+          [ "$PRODUCT_COUNT" -eq 8 ] || { echo "FAIL: expected 8 products after forceseed, got $PRODUCT_COUNT"; exit 1; }
+          [ "$USER_COUNT"    -eq 4 ] || { echo "FAIL: expected 4 users after forceseed, got $USER_COUNT"; exit 1; }
+          echo "forceseed.sql: $PRODUCT_COUNT products and $USER_COUNT users re-seeded"
+
+      - name: "[DB Test 5] Validate migration files against legacy schema"
+        run: |
+          # Build a legacy DB that is missing the columns the migrations add,
+          # simulating a pre-migration production database.
+          mysql -h 127.0.0.1 -u root -pci_password -e "CREATE DATABASE prism_db_legacy;"
+          mysql -h 127.0.0.1 -u root -pci_password prism_db_legacy <<'LEGACY_SQL'
+          CREATE TABLE users (
+            user_id    INT AUTO_INCREMENT PRIMARY KEY,
+            first_name VARCHAR(100) NOT NULL,
+            last_name  VARCHAR(100) NOT NULL,
+            email      VARCHAR(255) NOT NULL UNIQUE,
+            password   VARCHAR(255) NOT NULL
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+          CREATE TABLE support_tickets (
+            ticket_id INT AUTO_INCREMENT PRIMARY KEY,
+            email     VARCHAR(255) NOT NULL,
+            subject   VARCHAR(255) NOT NULL,
+            message   TEXT NOT NULL,
+            status    VARCHAR(50) DEFAULT 'Open'
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+          LEGACY_SQL
+
+          mysql -h 127.0.0.1 -u root -pci_password prism_db_legacy < db/add_account_lockout.sql
+          COL=$(mysql -h 127.0.0.1 -u root -pci_password prism_db_legacy -sNe \
+            "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS \
+             WHERE TABLE_SCHEMA='prism_db_legacy' AND TABLE_NAME='users' \
+             AND COLUMN_NAME='failed_login_attempts';")
+          [ "$COL" = "failed_login_attempts" ] || { echo "FAIL: failed_login_attempts not added by add_account_lockout.sql"; exit 1; }
+          echo "add_account_lockout.sql applied successfully"
+
+          mysql -h 127.0.0.1 -u root -pci_password prism_db_legacy < db/add_support_ticket_token.sql
+          COL=$(mysql -h 127.0.0.1 -u root -pci_password prism_db_legacy -sNe \
+            "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS \
+             WHERE TABLE_SCHEMA='prism_db_legacy' AND TABLE_NAME='support_tickets' \
+             AND COLUMN_NAME='public_token';")
+          [ "$COL" = "public_token" ] || { echo "FAIL: public_token not added by add_support_ticket_token.sql"; exit 1; }
+          echo "add_support_ticket_token.sql applied successfully"
+
+          mysql -h 127.0.0.1 -u root -pci_password -e "DROP DATABASE prism_db_legacy;"
+          echo "All migration files validated successfully"
 
       - name: Verify DB connection via PHP
         run: |
