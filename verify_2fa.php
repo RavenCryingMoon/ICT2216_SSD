@@ -11,6 +11,12 @@ if (!isset($_SESSION['2fa_pending']) || !$_SESSION['2fa_pending']) {
     exit();
 }
 
+if (!empty($_SESSION['2fa_expires_at']) && time() > (int) $_SESSION['2fa_expires_at']) {
+    session_destroy();
+    header("Location: index.php?error=Your verification session expired. Please sign in again.");
+    exit();
+}
+
 $errorMsg = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_token'] ?? '')) {
@@ -122,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_tok
         <?php endif; ?>
         <form method="POST" action="verify_2fa.php">
             <?php echo getCsrfTokenField(); ?>
-            <input type="text" name="totp_code" required autofocus autocomplete="off" placeholder="000000">
+            <input type="text" name="totp_code" required autofocus autocomplete="off" placeholder="000000" inputmode="numeric" pattern="[0-9]{6,16}" minlength="6" maxlength="16" title="Enter a 6-digit authenticator code or backup code">
             <button type="submit">Verify</button>
         </form>
     </main>

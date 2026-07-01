@@ -71,6 +71,14 @@ try {
     $db = Database::getInstance();
     $conn = $db->getConnection();
 
+    $clientIp = getClientIp();
+    if (isIpRateLimited($conn, $clientIp, 20, 3600)) {
+        $response["message"] = "Too many login attempts from your IP address. Please try again later.";
+        $response["rate_limited"] = true;
+        echo json_encode($response);
+        exit();
+    }
+
     // Prepare SQL query to check user credentials
     $stmt = $conn->prepare(
         "SELECT user_id, email, password, role, failed_login_attempts,
@@ -192,6 +200,7 @@ try {
         $_SESSION['2fa_user_id'] = $id;
         $_SESSION['2fa_user_email'] = $db_email;
         $_SESSION['2fa_user_role'] = $role;
+        $_SESSION['2fa_expires_at'] = time() + 120;
         
         $ip = $_SERVER['REMOTE_ADDR'] ?? null;
         $logStmt = $conn->prepare("INSERT INTO audit_logs (admin_id, action, target_table, target_id, details, ip_address) VALUES (NULL, 'login_success', 'users', ?, 'Password verified (pending 2FA)', ?)");

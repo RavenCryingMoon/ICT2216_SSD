@@ -44,8 +44,13 @@ try {
     // Check if it is an Email OTP
     if (isset($_SESSION['reset_email_otp']) && $code === $_SESSION['reset_email_otp']) {
         if (time() <= $_SESSION['reset_email_otp_expires']) {
+            $expectedHash = $_SESSION['reset_email_otp_hash'] ?? null;
+            if ($expectedHash === null || hash('sha256', $code) !== $expectedHash) {
+                echo json_encode(["success" => false, "message" => "Invalid verification code."]);
+                exit();
+            }
             $_SESSION['reset_authorized_email'] = $_SESSION['reset_user_email'];
-            unset($_SESSION['reset_user_email'], $_SESSION['reset_user_id'], $_SESSION['reset_2fa_attempts'], $_SESSION['reset_email_otp'], $_SESSION['reset_email_otp_expires']);
+            unset($_SESSION['reset_user_email'], $_SESSION['reset_user_id'], $_SESSION['reset_2fa_attempts'], $_SESSION['reset_email_otp'], $_SESSION['reset_email_otp_expires'], $_SESSION['reset_email_otp_hash']);
             
             echo json_encode(["success" => true, "message" => "Email OTP verified."]);
             exit();
