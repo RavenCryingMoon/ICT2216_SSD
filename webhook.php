@@ -31,9 +31,9 @@ try {
     // orders for free. Fail closed: if Stripe is configured but the signing
     // secret isn't, refuse to process rather than trusting an unverified payload.
     if (STRIPE_WEBHOOK_SECRET === '') {
-        error_log("Webhook rejected: STRIPE_WEBHOOK_SECRET is not set. Set it in /var/www/html/.env before accepting live webhooks.");
+        error_log("Webhook rejected: STRIPE_WEBHOOK_SECRET is not configured.");
         http_response_code(500);
-        echo json_encode(['status' => 'error', 'message' => 'Unable to process webhook.']);
+        echo json_encode(['status' => 'error', 'message' => 'Webhook configuration error']);
         exit;
     }
 
