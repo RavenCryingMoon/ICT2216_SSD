@@ -29,22 +29,24 @@ try {
     // Verify the call genuinely came from Stripe. Without this, anyone who knows
     // the URL could POST a fake 'checkout.session.completed' and create paid
     // orders for free.
-    if (STRIPE_WEBHOOK_SECRET !== '') {
-        $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
-        try {
-            \Stripe\Webhook::constructEvent($payload, $sigHeader, STRIPE_WEBHOOK_SECRET);
-        } catch (\UnexpectedValueException $e) {
-            error_log("Webhook: invalid payload");
-            http_response_code(400);
-            exit;
-        } catch (\Stripe\Exception\SignatureVerificationException $e) {
-            error_log("Webhook: signature verification failed");
-            http_response_code(400);
-            exit;
-        }
-    } else {
-        // Fail loudly in logs so this is caught before production use.
-        error_log("WARNING: STRIPE_WEBHOOK_SECRET is not set — webhook signature is NOT being verified. Set it in /var/www/html/.env.");
+    if (STRIPE_WEBHOOK_SECRET === '') {
+        error_log("Webhook rejected: STRIPE_WEBHOOK_SECRET is not configured.");
+        http_response_code(500);
+        echo json_encode(['status' => 'error', 'message' => 'Webhook configuration error']);
+        exit;
+    }
+
+    $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
+    try {
+        \Stripe\Webhook::constructEvent($payload, $sigHeader, STRIPE_WEBHOOK_SECRET);
+    } catch (\UnexpectedValueException $e) {
+        error_log("Webhook: invalid payload");
+        http_response_code(400);
+        exit;
+    } catch (\Stripe\Exception\SignatureVerificationException $e) {
+        error_log("Webhook: signature verification failed");
+        http_response_code(400);
+        exit;
     }
 
     $event = json_decode($payload, true);
