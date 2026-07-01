@@ -78,7 +78,37 @@ abstract class HttpIntegrationTestCase extends TestCase
 
         return $data;
     }
+    protected function postJson(string $path, array $data, string $csrfToken): array
+    {
+        $ch = curl_init($this->baseUrl . $path);
 
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_COOKIEJAR => $this->cookieFile,
+            CURLOPT_COOKIEFILE => $this->cookieFile,
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($data),
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'X-CSRF-Token: ' . $csrfToken,
+             ],
+        ]);
+
+    $body = curl_exec($ch);
+    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error = curl_error($ch);
+    curl_close($ch);
+
+    return [
+        'status' => $status,
+        'body' => $body,
+        'error' => $error,
+    ];
+}
     protected function db(): mysqli
     {
         $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, (int) DB_PORT);
