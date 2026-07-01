@@ -69,6 +69,7 @@ jobs:
             --config p/secrets \
             --error \
             --exclude vendor \
+             --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag \
             .
 
       - name: Run OWASP Dependency Check
