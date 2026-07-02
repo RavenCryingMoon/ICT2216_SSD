@@ -23,6 +23,18 @@ RUN apt-get update \
     && a2enmod ssl \
     && a2ensite default-ssl
 
+# Harden TLS: drop the Debian default cipher list (which still allows
+# static-RSA key exchange with no forward secrecy, and CBC/SHA-1 suites) down
+# to ECDHE + AEAD only, and let the server pick the strongest mutually
+# supported suite instead of the client.
+RUN printf '%s\n' \
+    'SSLProtocol -all +TLSv1.2 +TLSv1.3' \
+    'SSLHonorCipherOrder on' \
+    'SSLCipherSuite ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256' \
+    'SSLOpenSSLConfCmd Curves X25519:secp256r1' \
+    > /etc/apache2/conf-available/ssl-hardening.conf \
+    && a2enconf ssl-hardening
+
 # Redirect HTTP -> HTTPS on the port-80 vhost so the secure session cookie
 # always works (plain HTTP drops the secure cookie -> broken session + CSRF
 # failures). Excludes:
