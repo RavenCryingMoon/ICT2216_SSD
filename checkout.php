@@ -2,6 +2,7 @@
 require_once "session_manager.php";
 require_once "cartFunctions.php";
 require_once "checkout_functions.php";
+require_once "csrf_helper.php";
 require_once "db.php";
 
 // Always fetch cart items fresh — do not rely on require_once get_cart.php
@@ -24,9 +25,7 @@ try {
         );
     }
     // Generate CSRF token if not set
-    if (!isset($_SESSION["csrf_token"])) {
-        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-    }
+    generateCsrfToken();
 
     // Fetch user points from the database
     $userID = $_SESSION["user_id"] ?? null;
