@@ -68,11 +68,8 @@ try {
     // Handle form submission securely
     if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["first_name"])) {
         // Validate CSRF token
-        if (
-            !isset($_POST["csrf_token"]) ||
-            $_POST["csrf_token"] !== $_SESSION["csrf_token"]
-        ) {
-            die("Invalid CSRF token.");
+        if (!validateCsrfToken($_POST["csrf_token"] ?? "")) {
+            die("Your session has expired. Please refresh the page and try again.");
         }
 
         // Check which shipping option was selected
