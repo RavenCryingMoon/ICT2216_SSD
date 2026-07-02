@@ -66,6 +66,9 @@ try {
 
     if (!empty($_POST["register-password"])) {
         $pwd = validatePassword($_POST["register-password"]);
+        if (isPasswordCompromised($pwd)) {
+            throw new Exception('This password has appeared in a known data breach. Please choose a different password.');
+        }
         $pwd_hashed = password_hash($pwd, PASSWORD_BCRYPT);
     } else {
         $errorMsg .= "Password is required.<br>";

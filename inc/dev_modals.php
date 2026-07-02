@@ -288,9 +288,9 @@
                 throw new Error("Last Name must contain only letters and spaces, max 50 characters");
             }
 
-            if (!password.match(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)) {
+            if (password.length < 8) {
                 submitButton.disabled = false; // Re-enable button on validation error
-                throw new Error("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one number");
+                throw new Error("Password must be at least 8 characters long");
             }
             if (password !== confirmPassword) {
                 submitButton.disabled = false; // Re-enable button on validation error
@@ -491,8 +491,8 @@
         }
 
         if (password) {
-            if (!password.match(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)) {
-                throw new Error("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one number");
+            if (password.length < 8) {
+                throw new Error("Password must be at least 8 characters long");
             }
         }
 
