@@ -36,6 +36,11 @@ try {
     // Password strength validation using helper
     validatePassword($newPassword);
 
+    // Screen against known-compromised passwords
+    if (isPasswordCompromised($newPassword)) {
+        throw new Exception("This password has appeared in a known data breach. Please choose a different password.");
+    }
+
     // Hash the validated password
     $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
 
