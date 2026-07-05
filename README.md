@@ -14,12 +14,13 @@ This guide covers three deployment paths:
 1. [CI/CD Pipeline](#part-1--cicd-pipeline)
 2. [Local Development (XAMPP)](#part-2--local-development-xampp)
 3. [Local Development (Docker Compose)](#part-3--local-development-docker-compose)
-4. [EC2 Production Deployment](#part-4--ec2-production-deployment)
-5. [Default Accounts](#part-5--default-accounts)
-6. [Key Pages](#part-6--key-pages)
-7. [Stripe Setup](#part-7--stripe-setup)
-8. [Folder Reference](#part-8--folder-reference)
-9. [Troubleshooting](#part-9--troubleshooting)
+4. [Running Tests](#part-4--running-tests)
+5. [EC2 Production Deployment](#part-5--ec2-production-deployment)
+6. [Default Accounts](#part-6--default-accounts)
+7. [Key Pages](#part-7--key-pages)
+8. [Stripe Setup](#part-8--stripe-setup)
+9. [Folder Reference](#part-9--folder-reference)
+10. [Troubleshooting](#part-10--troubleshooting)
 
 ---
 
@@ -40,10 +41,16 @@ push / PR to main
        │    ├─ Semgrep SAST — PHP, OWASP Top 10, and secrets rulesets
        │    └─ OWASP Dependency-Check — CVE report (uploaded as artifact)
        │
-       ├─ Job 3: Database Test ──────────────────────────── (after 1 & 2 pass)
+       ├─ Job 3: Database Test & Automated Testing ──────── (after 1 & 2 pass)
        │    ├─ Spins up a MySQL 8 service container
-       │    ├─ Imports db/schema.sql
-       │    └─ Verifies PHP ↔ DB connection
+       │    ├─ Imports db/schema.sql and verifies all 16 tables are created
+       │    ├─ Imports db/seed.sql and verifies product/user counts
+       │    ├─ Re-applies db/forceschema.sql + db/forceseed.sql (reset path)
+       │    ├─ Validates db/add_account_lockout.sql and
+       │    │   db/add_support_ticket_token.sql against a simulated legacy schema
+       │    ├─ Verifies PHP ↔ DB connection
+       │    ├─ Starts the PHP built-in server (127.0.0.1:8080)
+       │    └─ Runs the PHPUnit suite (`vendor/bin/phpunit`) — unit + integration tests
        │
        ├─ Job 4: Docker Image ───────────────────────────── (push to main only)
        │    ├─ Builds the Docker image
@@ -122,6 +129,7 @@ This installs:
 - `phpmailer/phpmailer` — Email integration for OTPs
 - `spomky-labs/otphp` — TOTP/HOTP library for 2FA
 - `chillerlan/php-qrcode` — QR code generation for 2FA setup
+- `phpunit/phpunit` (dev) — automated test runner (see [Part 4](#part-4--running-tests))
 
 ---
 
@@ -180,6 +188,8 @@ SMTP_FROM=noreply@prism.com
 ```
 
 > **Warning:** Only run `seed.sql` once. Running it again will create duplicate products. Use `forceseed.sql` to re-seed safely.
+
+> **Migrations:** `schema.sql` already includes every column the app needs (account lockout, support ticket tokens, etc.), so a fresh install does **not** need to run the migration files. `db/add_account_lockout.sql` and `db/add_support_ticket_token.sql` are only for upgrading a pre-existing/legacy database that predates those columns.
 
 ---
 
@@ -250,7 +260,53 @@ docker compose down -v
 
 ---
 
-## Part 4 — EC2 Production Deployment
+## Part 4 — Running Tests
+
+PRISM has a **PHPUnit** test suite (`phpunit.xml`) covering both unit and integration tests, run automatically in CI (Part 1, Job 3) but also runnable locally.
+
+```
+tests/
+├── Unit/                                # Pure logic, no DB/HTTP required
+│   ├── ConfigUnitTest.php
+│   ├── CsrfHelperTest.php
+│   ├── SessionManagerTest.php
+│   └── ValidationHelperTest.php
+└── Integration/                         # Hit a live DB and/or HTTP server
+    ├── AccountLockoutIntegrationTest.php
+    ├── AdminAccessControlIntegrationTest.php
+    ├── AuthWorkflowIntegrationTest.php
+    ├── CartEndpointIntegrationTest.php / CartFunctionIntegrationTest.php
+    ├── DatabaseIntegrationTest.php
+    ├── ForumReplyDeleteIntegrationTest.php / ForumWorkflowIntegrationTest.php
+    ├── InvalidWebhookIntegrationTest.php / WebhookSafetyIntegrationTest.php
+    ├── PasswordResetValidationIntegrationTest.php / ResetOtpIntegrationTest.php
+    ├── ProfileWorkflowIntegrationTest.php
+    ├── PublicPagesIntegrationTest.php
+    ├── RegisterOtpIntegrationTest.php / RegistrationWorkflowIntegrationTest.php
+    ├── ReviewWorkflowIntegrationTest.php
+    ├── SupportWorkflowIntegrationTest.php
+    ├── SurveyWorkflowIntegrationTest.php
+    └── TwoFactorBackupCodeIntegrationTest.php
+```
+
+### Run locally
+
+```bash
+composer install
+
+# Unit tests only (no DB/server required)
+vendor/bin/phpunit --testsuite "Unit Tests"
+
+# Full suite (requires the DB to be set up per Part 2.5, plus a running PHP server)
+php -S 127.0.0.1:8080 -t . &
+PRISM_BASE_URL=http://127.0.0.1:8080 vendor/bin/phpunit
+```
+
+Integration tests read the `PRISM_BASE_URL` environment variable to know which server to send HTTP requests to. If unset, they default to `https://ict2216_ssd-web-1` (the Docker Compose service hostname) — so when running locally outside Docker, always set `PRISM_BASE_URL` explicitly, as shown above.
+
+---
+
+## Part 5 — EC2 Production Deployment
 
 > **CI/CD Auto-Deploy**: When code is pushed to `main` and all pipeline jobs pass, the EC2 instance is updated **automatically** (see Part 1, Job 5). The manual steps below are for **initial server setup only**.
 
@@ -264,7 +320,7 @@ docker compose down -v
 
 ---
 
-### 4.1 Connect to the EC2 Instance
+### 5.1 Connect to the EC2 Instance
 
 **Mac / Linux:**
 
@@ -279,7 +335,7 @@ ssh -i ICT2216-AY2526-T3-student16.pem student16@3.19.71.233
 
 ---
 
-### 4.2 Install Docker on EC2
+### 5.2 Install Docker on EC2
 
 ```bash
 sudo apt update && sudo apt install -y docker.io
@@ -289,7 +345,7 @@ sudo usermod -aG docker $USER   # log out and back in after this
 
 ---
 
-### 4.3 Create the Production `.env` File
+### 5.3 Create the Production `.env` File
 
 ```bash
 mkdir -p ~/prism
@@ -326,7 +382,7 @@ chmod 600 ~/prism/.env
 
 ---
 
-### 4.4 First Manual Deploy
+### 5.4 First Manual Deploy
 
 On the first deployment (before CI/CD runs), pull and start the image manually:
 
@@ -346,7 +402,7 @@ After this, all subsequent deployments are handled automatically by the pipeline
 
 ---
 
-### 4.5 EC2 Security Group
+### 5.5 EC2 Security Group
 
 Ensure the following inbound rules are set in the AWS Console:
 
@@ -358,7 +414,7 @@ Ensure the following inbound rules are set in the AWS Console:
 
 ---
 
-## Part 5 — Default Accounts
+## Part 6 — Default Accounts
 
 After running `seed.sql` (or starting Docker Compose), the following account is available:
 
@@ -370,7 +426,7 @@ Register a new account through the site for a standard user account.
 
 ---
 
-## Part 6 — Key Pages
+## Part 7 — Key Pages
 
 | URL | Description |
 |-----|-------------|
@@ -386,7 +442,9 @@ Register a new account through the site for a standard user account.
 | `/edit_profile.php` | Edit profile details (login required) |
 | `/checkout.php` | Checkout (login + cart required) |
 | `/payment.php` | Stripe payment page |
+| `/order_success.php` | Order confirmation (Stripe and offline/mock payment flows) |
 | `/orders.php` | View your orders (login required) |
+| `/ordersdetail.php` | View a single order's details (login required) |
 | `/support.php` | Submit & check customer support tickets |
 | `/setup_2fa.php` | Set up TOTP two-factor authentication |
 | `/verify_2fa.php` | 2FA verification on login |
@@ -406,7 +464,7 @@ From the admin dashboard you can:
 
 ---
 
-## Part 7 — Stripe Setup
+## Part 8 — Stripe Setup
 
 To enable real payments:
 
@@ -425,74 +483,126 @@ To enable real payments:
 
 ---
 
-## Part 8 — Folder Reference
+## Part 9 — Folder Reference
 
 ```
 ICT2216_SSD/
 ├── .github/
 │   └── workflows/
-│       └── ci-cd.yml           # GitHub Actions CI/CD pipeline (5 jobs)
+│       └── ci-cd.yml                # GitHub Actions CI/CD pipeline (5 jobs)
 ├── db/
-│   ├── schema.sql              # Creates database and all tables
-│   ├── seed.sql                # Sample products + default admin user
-│   ├── forceschema.sql         # Schema recreation (DROP IF EXISTS)
-│   ├── forceseed.sql           # Seed recreation (DROP IF EXISTS)
-│   └── add_account_lockout.sql # Migration: adds account lockout columns
-├── inc/                        # Reusable PHP partials
-│   ├── nav.php                 # Navigation bar
-│   ├── head.php                # HTML <head> with meta tags
-│   ├── banner.php              # Hero/banner section
-│   ├── footer.php              # Page footer
-│   ├── login.php               # Login modal
-│   ├── register.php            # Registration modal
-│   ├── cart.php                # Cart sidebar
-│   ├── forgotPassword.php      # Forgot password modal
-│   ├── dev_modals.php          # Admin dashboard modals (CRUD)
-│   ├── getProductDetails.php   # AJAX product detail partial
-│   ├── productCreateForm.php   # Admin: create product form
-│   ├── productEditForm.php     # Admin: edit product form
-│   └── productDeleteForm.php   # Admin: delete product form
-├── css/                        # Stylesheets (one per page + main.css)
-├── js/                         # Frontend JavaScript (one per page + main.js)
-├── images/                     # Product and brand images
-├── vendor/                     # Composer dependencies (auto-generated)
-├── Dockerfile                  # Multi-stage Docker build (Composer + PHP/Apache)
-├── docker-compose.yml          # Local dev stack (web + db containers)
-├── composer.json               # PHP dependency manifest
-├── config.php                  # Loads .env and defines PHP constants
-├── db.php                      # MySQLi singleton connection class
-├── product_db.php              # Exposes $conn for procedural pages
-├── session_manager.php         # Session config, start, and role-check helpers
-├── csrf_helper.php             # CSRF token generation and validation
-├── validation_helper.php       # Input sanitisation and validation functions
-├── mailer.php                  # PHPMailer wrapper for OTP emails
-├── devFunctions.php            # Admin CRUD business logic
-├── cartFunctions.php           # Cart add/update/remove helpers
-├── checkout_functions.php      # Checkout processing helpers
-├── forum_process.php           # Forum post/thread write operations
-├── review_process.php          # Product review submit/validate
-├── support_process.php         # Support ticket submission
-├── survey_process.php          # Survey response handling
-├── login_process.php           # Login, brute-force lockout, 2FA redirect
-├── process_register.php        # Registration + OTP email
-├── forgotPassword_process.php  # Forgot password OTP dispatch
-├── resetPassword_process.php   # Password reset with OTP verification
-├── verify_register_otp.php     # Registration OTP verification page
-├── verify_2fa.php              # TOTP 2FA verification on login
-├── verify_reset_2fa.php        # 2FA verification during password reset
-├── setup_2fa.php               # TOTP 2FA enrolment (QR code generation)
-├── webhook.php                 # Stripe webhook handler
-├── .env.example                # Environment variable template (committed)
-├── .env                        # Local secrets (git-ignored, never committed)
-├── .gitignore                  # Excludes vendor/, .env, IDE files
-├── .semgrepignore              # Excludes seed SQL files from SAST scans
-├── .dockerignore               # Excludes dev files from Docker build context
-└── README.md                   # This file
+│   ├── schema.sql                   # Creates database and all 16 tables (includes all migration columns)
+│   ├── seed.sql                     # Sample products + default admin user
+│   ├── forceschema.sql              # Schema recreation (DROP IF EXISTS)
+│   ├── forceseed.sql                # Seed recreation (DROP IF EXISTS)
+│   ├── add_account_lockout.sql      # Legacy-DB migration: adds account lockout columns
+│   └── add_support_ticket_token.sql # Legacy-DB migration: adds support ticket public_token
+├── inc/                             # Reusable PHP partials
+│   ├── nav.php                      # Navigation bar
+│   ├── head.php                     # HTML <head> with meta tags
+│   ├── banner.php                   # Hero/banner section
+│   ├── footer.php                   # Page footer
+│   ├── login.php                    # Login modal
+│   ├── register.php                 # Registration modal
+│   ├── cart.php                     # Cart sidebar
+│   ├── forgotPassword.php           # Forgot password modal
+│   ├── dev_modals.php               # Admin dashboard modals (CRUD)
+│   ├── getProductDetails.php        # AJAX product detail partial
+│   ├── productCreateForm.php        # Admin: create product form
+│   ├── productEditForm.php          # Admin: edit product form
+│   └── productDeleteForm.php        # Admin: delete product form
+├── tests/                           # PHPUnit suite — see Part 4
+│   ├── Unit/                        # Logic-only tests (config, CSRF, session, validation)
+│   └── Integration/                 # DB- and HTTP-backed workflow tests
+├── css/                             # Stylesheets (one per page + main.css)
+├── js/                              # Frontend JavaScript (one per page + main.js)
+├── images/                          # Product and brand images
+├── vendor/                          # Composer dependencies (auto-generated)
+│
+│   # Pages (public / customer-facing)
+├── index.php                        # Home page
+├── about.php                        # About PRISM
+├── brands.php                       # Browse phones by brand
+├── phone.php                        # Product detail page
+├── compare.php                      # Side-by-side spec comparison
+├── survey.php                       # PRISM Match recommendation survey
+├── community.php                    # Community forum overview
+├── forum_thread.php                 # View an individual forum thread
+├── forum.php / thread.php           # Legacy URL redirects → community.php / forum_thread.php
+├── support.php                      # Submit & check customer support tickets
+│
+│   # Auth & account
+├── login_process.php                # Login, brute-force lockout, 2FA redirect
+├── logout.php                       # Session logout
+├── process_register.php             # Registration + OTP email
+├── verify_register_otp.php          # Registration OTP verification page
+├── forgotPassword_process.php       # Forgot password OTP dispatch
+├── resetPassword_process.php        # Password reset with OTP verification
+├── password_reset_success.php       # Password reset confirmation page
+├── verify_reset_2fa.php             # 2FA verification during password reset
+├── setup_2fa.php                    # TOTP 2FA enrolment (QR code generation)
+├── verify_2fa.php                   # TOTP 2FA verification on login
+├── profile.php                      # User profile (view)
+├── edit_profile.php                 # Edit profile details
+│
+│   # Cart, checkout & payment
+├── add_to_cart.php                  # AJAX: add item to cart
+├── get_cart.php                     # AJAX: fetch current cart contents
+├── update_cart.php                  # AJAX: update cart item quantity
+├── save_cart_to_server.php          # Persist guest/local cart to server-side session
+├── cartFunctions.php                # Cart add/update/remove helpers
+├── checkout.php                     # Checkout (login + cart required)
+├── checkout_info.php                # Checkout shipping/billing info step
+├── checkout_functions.php           # Checkout processing helpers
+├── payment.php                      # Stripe payment page
+├── success_payment.php              # Stripe payment success handler (primary flow)
+├── success_payment2.php             # Alternative/legacy Stripe success handler
+├── order_success.php                # Order confirmation (Stripe + offline/mock flows)
+├── webhook.php                      # Stripe webhook handler
+├── db_insert.php                    # insertPayment() — writes payment records
+├── orders.php / vieworders.php      # View your orders
+├── ordersdetail.php / viewordersdetail.php # View a single order's details
+│
+│   # Admin dashboard
+├── dev.php                          # Admin dashboard (admin role required)
+├── devFunctions.php                 # Admin CRUD business logic
+│
+│   # Forum, reviews & survey handlers
+├── forum_process.php                # Forum post/thread write operations
+├── review_process.php               # Product review submit/validate
+├── support_process.php              # Support ticket submission
+├── survey_process.php               # Survey response handling
+│
+│   # Core / shared infrastructure
+├── config.php                       # Loads .env and defines PHP constants
+├── db.php                           # MySQLi singleton connection class
+├── product_db.php                   # Exposes $conn for procedural pages
+├── session_manager.php              # Session config, start, and role-check helpers
+├── csrf_helper.php                  # CSRF token generation and validation
+├── validation_helper.php            # Input sanitisation and validation functions
+├── error_helper.php                 # Client-safe error messages for caught Throwables
+├── mailer.php                       # PHPMailer wrapper for OTP emails
+│
+├── test_db.php                      # Manual dev script — simulates a registration POST
+│
+├── Dockerfile                       # Multi-stage Docker build (Composer + PHP/Apache)
+├── docker-compose.yml                # Local dev stack (web + db containers)
+├── composer.json / composer.lock    # PHP dependency manifest + lockfile
+├── phpunit.xml                      # PHPUnit config (Unit + Integration suites)
+├── .env.example                     # Environment variable template (committed)
+├── .env                             # Local secrets (git-ignored, never committed)
+├── .gitignore                       # Excludes vendor/, .env, IDE files
+├── .semgrepignore                   # Excludes seed SQL files from SAST scans
+├── .dockerignore                    # Excludes dev files from Docker build context
+├── SECURITY.md                      # Vulnerability reporting policy & security controls
+└── README.md                        # This file
 ```
+
+> **Note:** `forum.php` and `thread.php` are legacy URLs kept only as 301 redirects; `success_payment2.php` is a legacy alternative to `success_payment.php` — see `order_success.php` for the page that handles both Stripe and offline payment flows. `test_db.php` is a manual developer script, not part of the served application.
 
 ---
 
-## Part 9 — Troubleshooting
+## Part 10 — Troubleshooting
 
 ### Local (XAMPP)
 
@@ -545,6 +655,9 @@ ICT2216_SSD/
 
 **Semgrep SAST fails**
 - Review the flagged code in the job output. If a finding is a false positive, add the file/pattern to `.semgrepignore`
+
+**PHPUnit tests fail in Job 3**
+- Reproduce locally per [Part 4](#part-4--running-tests); check `server.log` (the PHP built-in server's output) in the job artifacts if integration tests can't reach the app
 
 **Docker job fails to push to GHCR**
 - Ensure the repository's **Actions** settings have `Read and write permissions` for the `GITHUB_TOKEN`
