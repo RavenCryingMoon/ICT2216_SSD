@@ -84,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !validateCsrfToken($_POST['csrf_tok
         unset($_SESSION['2fa_user_email']);
         unset($_SESSION['2fa_user_role']);
         unset($_SESSION['2fa_attempts']);
+        unset($_SESSION['2fa_expires_at']);
         
         if ($_SESSION['user_role'] === 'admin') {
             header("Location: dev.php");

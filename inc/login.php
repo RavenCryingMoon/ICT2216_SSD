@@ -58,7 +58,7 @@
             <input type="hidden" id="email" name="email" value="">
 
             <label for="new-password">New Password</label>
-            <input type="password" id="new-password" name="new-password" required minlength="8" maxlength="128" title="At least 8 characters with uppercase, lowercase, and number">
+            <input type="password" id="new-password" name="new-password" required minlength="8" maxlength="128" title="Minimum 8 characters long.">
 
             <label for="confirm-password">Confirm Password</label>
             <input type="password" id="confirm-password" name="confirm-password" required minlength="8" maxlength="128">
@@ -95,11 +95,6 @@
             messageContainer.innerHTML = `<p>${message}</p>`;
             messageContainer.style.color = 'red';
         }
-
-        function isStrongPassword(password) {
-            return password.length >= 8 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password);
-        }
-
         document.getElementById('login-form').addEventListener('submit', function (event) {
             event.preventDefault();
 

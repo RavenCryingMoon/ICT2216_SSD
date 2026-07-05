@@ -77,7 +77,6 @@ try {
     $otpHash = hash('sha256', $otp);
     $_SESSION['reset_user_email'] = $email;
     $_SESSION['reset_user_id'] = $userId;
-    $_SESSION['reset_email_otp'] = $otp;
     $_SESSION['reset_email_otp_expires'] = time() + 300; // 5 minutes
     $_SESSION['reset_email_otp_hash'] = $otpHash;
     unset($_SESSION['reset_2fa_attempts'], $_SESSION['last_reset_2fa_attempt']);
