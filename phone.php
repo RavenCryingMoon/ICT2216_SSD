@@ -14,7 +14,8 @@ $product_id = isset($_GET["product_id"]) ? intval($_GET["product_id"]) : 0;
 // Get product details (prepared statement – prevents SQL injection)
 $stmt = $conn->prepare("SELECT * FROM product WHERE product_id = ?");
 if (!$stmt) {
-    die("Query prepare failed: " . $conn->error);
+    error_log("Phone page query prepare failed: " . $conn->error);
+    die("An error occurred. Please try again later.");
 }
 $stmt->bind_param("i", $product_id);
 $stmt->execute();

@@ -86,7 +86,8 @@ try {
          FROM users WHERE email = ?",
     );
     if (!$stmt) {
-        $response["message"] = "SQL error: " . $conn->error;
+        error_log("login_process: prepare failed: " . $conn->error);
+        $response["message"] = "An error occurred. Please try again later.";
         echo json_encode($response);
         exit();
     }
@@ -241,7 +242,8 @@ try {
     // Close statement only (connection is singleton-managed)
     $stmt->close();
 } catch (Exception $e) {
-    $response["message"] = "An error occurred: " . $e->getMessage();
+    error_log("login_process: " . $e->getMessage());
+    $response["message"] = "An error occurred. Please try again later.";
 }
 
 echo json_encode($response);

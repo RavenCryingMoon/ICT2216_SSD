@@ -5,6 +5,7 @@ ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
 require_once 'db.php';
+require_once 'validation_helper.php';
 
 // AAA Accounting - Centralized Admin Audit Logging
 function logAdminAction($action, $targetTable = null, $targetId = null, $details = null) {
@@ -71,7 +72,8 @@ function getUsers() {
                           default_shipping_address_id, default_billing_address_id 
                           FROM users"); // Replace 'users' with your actual table name
     if (!$stmt) {
-        die("Prepare failed: " . $db->error);
+        error_log("getUsers: prepare failed: " . $db->error);
+        die("An error occurred. Please try again later.");
     }
 
     $stmt->execute();
@@ -95,10 +97,14 @@ function getUsers() {
 
 function updateUser($userId, $userData) {
     $db = Database::getInstance()->getConnection();
-    
+
+    if (isset($userData['role']) && $userData['role'] !== '') {
+        $userData['role'] = validateRole($userData['role']);
+    }
+
     try {
         $db->begin_transaction();
-        
+
         // Build update query dynamically based on provided fields
         $updates = [];
         $types = '';
@@ -142,21 +148,23 @@ function updateUser($userId, $userData) {
         // Prepare and execute update query
         $sql = "UPDATE users SET " . implode(', ', $updates) . " WHERE user_id = ?";
         $stmt = $db->prepare($sql);
-        
+
         if (!$stmt) {
-            throw new Exception("Prepare failed: " . $db->error);
+            error_log("updateUser: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
-        
+
         // Bind parameters dynamically
         $stmt->bind_param($types, ...$params);
-        
+
         if (!$stmt->execute()) {
-            throw new Exception("Execute failed: " . $stmt->error);
+            error_log("updateUser: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
-        
+
         $db->commit();
         $stmt->close();
-        
+
         logAdminAction('update_user', 'users', $userId, "Updated user fields");
         
         return true;
@@ -175,7 +183,8 @@ function getProducts() {
     // SQL query to fetch all products
     $stmt = $db->prepare("SELECT product_id, brand, model, price, image_url, specs, colour, capacity FROM product");
     if (!$stmt) {
-        throw new Exception("Prepare failed: " . $db->error);
+        error_log("getProducts: prepare failed: " . $db->error);
+        throw new Exception("A database error occurred.");
     }
     $stmt->execute(); // Execute the statement
     $result = $stmt->get_result();
@@ -191,8 +200,8 @@ function getProducts() {
 
     $stmt = $db->prepare("INSERT INTO product (brand, model, price, image_url, specs, colour, capacity) VALUES (?, ?, ?, ?, ?, ?, ?)");
     if (!$stmt) {
-        error_log("Prepare failed: " . $db->error);
-        throw new Exception("Prepare failed: " . $db->error);
+        error_log("createProduct: prepare failed: " . $db->error);
+        throw new Exception("A database error occurred.");
     }
 
     // Assign json_encode results to variables
@@ -212,8 +221,8 @@ function getProducts() {
     );
 
     if (!$stmt->execute()) {
-        error_log("Execute failed: " . $stmt->error);
-        throw new Exception("Execute failed: " . $stmt->error);
+        error_log("createProduct: execute failed: " . $stmt->error);
+        throw new Exception("A database error occurred.");
     }
     $newProductId = $stmt->insert_id;
     $stmt->close();
@@ -332,6 +341,8 @@ function createUser($userData) {
             }
         }
 
+        $userData['role'] = validateRole($userData['role']);
+
         $db->begin_transaction();
 
         // Check if email already exists
@@ -359,10 +370,11 @@ function createUser($userData) {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         
         if (!$stmt) {
-            throw new Exception("Prepare failed: " . $db->error);
+            error_log("createUser: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
 
-        $stmt->bind_param("ssssssii", 
+        $stmt->bind_param("ssssssii",
             $userData['first_name'],
             $userData['last_name'],
             $userData['email'],
@@ -374,7 +386,8 @@ function createUser($userData) {
         );
 
         if (!$stmt->execute()) {
-            throw new Exception("Execute failed: " . $stmt->error);
+            error_log("createUser: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
 
         $db->commit();
@@ -402,9 +415,10 @@ function searchUsersByEmail($searchTerm) {
                              default_shipping_address_id, default_billing_address_id 
                              FROM users 
                              WHERE email LIKE ?");
-        
+
         if (!$stmt) {
-            throw new Exception("Prepare failed: " . $db->error);
+            error_log("searchUsersByEmail: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
 
         $stmt->bind_param("s", $searchTerm);
@@ -462,7 +476,7 @@ function removeUser2FA($userId) {
     $stmt2->bind_param("i", $userId);
     $stmt2->execute();
     
-    logAdminAction($_SESSION['user_id'] ?? null, "removed 2FA", "users", $userId, "Removed 2FA configuration");
+    logAdminAction("remove_2fa", "users", $userId, "Removed 2FA configuration");
     
     return true;
 }
@@ -535,7 +549,7 @@ function replyTicket($ticketId, $reply, $status) {
     $stmt->bind_param("ssi", $status, $reply, $ticketId);
     $stmt->execute();
     $stmt->close();
-    logAdminAction($_SESSION['user_id'] ?? null, "reply_ticket", "support_tickets", $ticketId, "Replied to ticket. Status set to $status");
+    logAdminAction("reply_ticket", "support_tickets", $ticketId, "Replied to ticket. Status set to $status");
 }
 
 function getDashboardMetrics() {

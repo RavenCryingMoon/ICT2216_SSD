@@ -7,6 +7,7 @@ error_reporting(E_ALL);
 header('Content-Type: application/json');
 require_once "validation_helper.php";
 require_once "db.php";
+require_once "error_helper.php";
 
 try {
     require_once "session_manager.php";
@@ -35,6 +36,11 @@ try {
 
     // Password strength validation using helper
     validatePassword($newPassword);
+
+    // Screen against known-compromised passwords
+    if (isPasswordCompromised($newPassword)) {
+        throw new Exception("This password has appeared in a known data breach. Please choose a different password.");
+    }
 
     // Hash the validated password
     $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
@@ -81,6 +87,6 @@ try {
     error_log("Password reset error: " . $e->getMessage());
     echo json_encode([
         "success" => false,
-        "message" => $e->getMessage()
+        "message" => safeErrorMessage($e)
     ]);
 }

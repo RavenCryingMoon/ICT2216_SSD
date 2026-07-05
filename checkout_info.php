@@ -1,6 +1,7 @@
 <?php
 // session_start();
 require_once "session_manager.php";
+require_once "csrf_helper.php";
 include_once "db.php"; // Ensure this contains database connection logic
 
 ini_set('display_errors', 0);
@@ -18,11 +19,11 @@ if (!isset($_SESSION['user_id'])) {
 
 $userID = $_SESSION['user_id'];
 
-echo "<pre>";
-echo "Debug: User ID is " . $userID;
-echo "</pre>";
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+        die("Your session has expired. Please refresh the page and try again.");
+    }
+
     $fullName = $_POST['first_name'] ?? '';
     $lastName = $_POST['last_name'] ?? '';
     $country = $_POST['country'] ?? '';

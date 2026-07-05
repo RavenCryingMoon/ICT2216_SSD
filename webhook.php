@@ -10,7 +10,7 @@ require __DIR__ . "/config.php";
 // If Stripe is not configured, this webhook endpoint is not active
 if (!isStripeConfigured()) {
     http_response_code(200);
-    echo json_encode(['status' => 'skipped', 'message' => 'Stripe not configured']);
+    echo json_encode(['status' => 'skipped', 'message' => 'Webhook not active.']);
     exit;
 }
 
@@ -28,11 +28,12 @@ try {
 
     // Verify the call genuinely came from Stripe. Without this, anyone who knows
     // the URL could POST a fake 'checkout.session.completed' and create paid
-    // orders for free.
+    // orders for free. Fail closed: if Stripe is configured but the signing
+    // secret isn't, refuse to process rather than trusting an unverified payload.
     if (STRIPE_WEBHOOK_SECRET === '') {
-        error_log("Webhook rejected: STRIPE_WEBHOOK_SECRET is not configured.");
+        error_log("Webhook rejected: STRIPE_WEBHOOK_SECRET is not set. Set it in /var/www/html/.env before accepting live webhooks.");
         http_response_code(500);
-        echo json_encode(['status' => 'error', 'message' => 'Webhook configuration error']);
+        echo json_encode(['status' => 'error', 'message' => 'Unable to process webhook.']);
         exit;
     }
 

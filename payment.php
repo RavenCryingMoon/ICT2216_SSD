@@ -2,6 +2,7 @@
 require __DIR__ . "/config.php";
 require __DIR__ . "/vendor/autoload.php";
 require __DIR__ . "/cartFunctions.php";
+require __DIR__ . "/error_helper.php";
 require_once "session_manager.php";
 
 $hasError = false;
@@ -237,8 +238,8 @@ try {
     error_log("Stripe API Error: " . $e->getMessage());
 } catch (Exception $e) {
     $hasError = true;
-    $errorMessage = $e->getMessage();
     error_log("Payment Error: " . $e->getMessage());
+    $errorMessage = safeErrorMessage($e);
 }
 
 // If there's an error, display it

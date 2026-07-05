@@ -66,8 +66,10 @@ try {
     exit;
 
 } catch (\Stripe\Exception\ApiErrorException $e) {
-    die("Stripe API error: " . $e->getMessage());
+    error_log("success_payment: Stripe API error: " . $e->getMessage());
+    die("An error occurred while confirming your payment. Please try again later.");
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    error_log("success_payment: " . $e->getMessage());
+    die("An error occurred. Please try again later.");
 }
 ?>
