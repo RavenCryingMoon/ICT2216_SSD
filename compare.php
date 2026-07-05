@@ -7,7 +7,8 @@ $query = "SELECT * FROM product";
 $result = mysqli_query($conn, $query);
 
 if (!$result) {
-    die("Query failed: " . mysqli_error($conn));
+    error_log("Compare page query failed: " . mysqli_error($conn));
+    die("An error occurred. Please try again later.");
 }
 
 // Store products in an array
@@ -61,8 +62,8 @@ if (isset($_GET['phone1']) && isset($_GET['phone2'])) {
                 <select name="phone1" id="phone1" required>
                     <option value="">-- Select a Phone --</option>
                     <?php foreach ($products as $product): ?>
-                        <option value="<?php echo $product['product_id']; ?>">
-                            <?php echo $product['brand'] . ' ' . $product['model']; ?>
+                        <option value="<?php echo htmlspecialchars($product['product_id']); ?>">
+                            <?php echo htmlspecialchars($product['brand'] . ' ' . $product['model']); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -71,8 +72,8 @@ if (isset($_GET['phone1']) && isset($_GET['phone2'])) {
                 <select name="phone2" id="phone2" required>
                     <option value="">-- Select a Phone --</option>
                     <?php foreach ($products as $product): ?>
-                        <option value="<?php echo $product['product_id']; ?>">
-                            <?php echo $product['brand'] . ' ' . $product['model']; ?>
+                        <option value="<?php echo htmlspecialchars($product['product_id']); ?>">
+                            <?php echo htmlspecialchars($product['brand'] . ' ' . $product['model']); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -86,8 +87,8 @@ if (isset($_GET['phone1']) && isset($_GET['phone2'])) {
                         <thead>
                             <tr>
                                 <th>Feature</th>
-                                <th><?php echo $phone1['brand'] . ' ' . $phone1['model']; ?></th>
-                                <th><?php echo $phone2['brand'] . ' ' . $phone2['model']; ?></th>
+                                <th><?php echo htmlspecialchars($phone1['brand'] . ' ' . $phone1['model']); ?></th>
+                                <th><?php echo htmlspecialchars($phone2['brand'] . ' ' . $phone2['model']); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -97,10 +98,15 @@ if (isset($_GET['phone1']) && isset($_GET['phone2'])) {
                                 <td><?php echo '$' . number_format($phone2['price'], 2); ?></td>
                             </tr>
                             <?php foreach ($phone1['specs'] as $key => $value): ?>
+                                <?php
+                                    $value2 = $phone2['specs'][$key] ?? 'N/A';
+                                    $displayValue = is_array($value) ? implode(', ', $value) : $value;
+                                    $displayValue2 = is_array($value2) ? implode(', ', $value2) : $value2;
+                                ?>
                                 <tr>
-                                    <td><?php echo $key; ?></td>
-                                    <td><?php echo $value; ?></td>
-                                    <td><?php echo $phone2['specs'][$key] ?? 'N/A'; ?></td>
+                                    <td><?php echo htmlspecialchars($key); ?></td>
+                                    <td><?php echo htmlspecialchars($displayValue); ?></td>
+                                    <td><?php echo htmlspecialchars($displayValue2); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

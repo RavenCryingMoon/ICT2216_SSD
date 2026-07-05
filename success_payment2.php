@@ -59,7 +59,8 @@ if ($session_id) {
             die("Payment was not successful.");
         }
     } catch (\Stripe\Exception\ApiErrorException $e) {
-        die("Error fetching Stripe session: " . $e->getMessage());
+        error_log("success_payment2: Stripe API error: " . $e->getMessage());
+        die("An error occurred while confirming your payment. Please try again later.");
     }
 } else {
     die("Session ID not provided.");

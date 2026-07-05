@@ -6,9 +6,8 @@ function insertPayment($db, $user_id, $session_id, $customer_email, $payment_sta
         $stmt = $db->prepare("INSERT INTO payments (user_id, session_id, customer_email, payment_status, total_amount, currency, payment_intent, created_at) 
                               VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         if (!$stmt) {
-            $error_message = "Prepare failed: " . $db->error;
-            file_put_contents('logs/insert_payment_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertPayment: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
 
         // Bind parameters
@@ -16,20 +15,14 @@ function insertPayment($db, $user_id, $session_id, $customer_email, $payment_sta
 
         // Execute query
         if (!$stmt->execute()) {
-            $error_message = "Execute failed: " . $stmt->error;
-            file_put_contents('logs/insert_payment_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertPayment: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
-
-        // Log success
-        file_put_contents('logs/insert_payment_log.txt', "Payment inserted successfully. Payment ID: " . $db->insert_id . "\n", FILE_APPEND);
 
         return $db->insert_id;
 
     } catch (Exception $e) {
-        $error_message = "Payment Insert Error: " . $e->getMessage();
-        file_put_contents('logs/insert_payment_log.txt', $error_message . "\n", FILE_APPEND);
-        error_log($error_message);
+        error_log("Payment Insert Error: " . $e->getMessage());
         return false;
     }
 }
@@ -40,9 +33,8 @@ function insertAddress($db, $user_id, $first_name, $last_name, $country, $addres
         $stmt = $db->prepare("INSERT INTO addresses (user_id, first_name, last_name, country, address, apartment, city, state, postal_code, phone_number, type) 
                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         if (!$stmt) {
-            $error_message = "Prepare failed: " . $db->error;
-            file_put_contents('logs/insert_address_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertAddress: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
 
         // Bind parameters
@@ -50,20 +42,14 @@ function insertAddress($db, $user_id, $first_name, $last_name, $country, $addres
 
         // Execute query
         if (!$stmt->execute()) {
-            $error_message = "Execute failed: " . $stmt->error;
-            file_put_contents('logs/insert_address_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertAddress: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
-
-        // Log success
-        file_put_contents('logs/insert_address_log.txt', "Address inserted successfully. Address ID: " . $db->insert_id . "\n", FILE_APPEND);
 
         return $db->insert_id;
 
     } catch (Exception $e) {
-        $error_message = "Address Insert Error: " . $e->getMessage();
-        file_put_contents('logs/insert_address_log.txt', $error_message . "\n", FILE_APPEND);
-        error_log($error_message);
+        error_log("Address Insert Error: " . $e->getMessage());
         return false;
     }
 }
@@ -73,9 +59,8 @@ function insertOrder($db, $user_id, $payment_id, $order_address_id) {
         // Prepare SQL
         $stmt = $db->prepare("INSERT INTO orders (user_id, payment_id, order_address_id, order_num) VALUES (?, ?, ?, ?)");
         if (!$stmt) {
-            $error_message = "Prepare failed: " . $db->error;
-            file_put_contents('logs/insert_order_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertOrder: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
 
         // Generate a random order number
@@ -86,20 +71,14 @@ function insertOrder($db, $user_id, $payment_id, $order_address_id) {
 
         // Execute query
         if (!$stmt->execute()) {
-            $error_message = "Execute failed: " . $stmt->error;
-            file_put_contents('logs/insert_order_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertOrder: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
-
-        // Log success
-        file_put_contents('logs/insert_order_log.txt', "Order inserted successfully. Order ID: " . $db->insert_id . "\n", FILE_APPEND);
 
         return $db->insert_id;
 
     } catch (Exception $e) {
-        $error_message = "Order Insert Error: " . $e->getMessage();
-        file_put_contents('logs/insert_order_log.txt', $error_message . "\n", FILE_APPEND);
-        error_log($error_message);
+        error_log("Order Insert Error: " . $e->getMessage());
         return false;
     }
 }
@@ -109,9 +88,8 @@ function insertOrderDetails($db, $order_id, $product_id, $order_quantity, $shipp
         // Prepare SQL
         $stmt = $db->prepare("INSERT INTO order_details (order_id, product_id, order_quantity, shipping_address_id, billing_address_id) VALUES (?, ?, ?, ?, ?)");
         if (!$stmt) {
-            $error_message = "Prepare failed: " . $db->error;
-            file_put_contents('logs/insert_order_details_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertOrderDetails: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
 
         // Bind parameters
@@ -119,20 +97,14 @@ function insertOrderDetails($db, $order_id, $product_id, $order_quantity, $shipp
 
         // Execute query
         if (!$stmt->execute()) {
-            $error_message = "Execute failed: " . $stmt->error;
-            file_put_contents('logs/insert_order_details_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("insertOrderDetails: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
-
-        // Log success
-        file_put_contents('logs/insert_order_details_log.txt', "Order details inserted successfully. Order Details ID: " . $db->insert_id . "\n", FILE_APPEND);
 
         return $db->insert_id;
 
     } catch (Exception $e) {
-        $error_message = "Order Details Insert Error: " . $e->getMessage();
-        file_put_contents('logs/insert_order_details_log.txt', $error_message . "\n", FILE_APPEND);
-        error_log($error_message);
+        error_log("Order Details Insert Error: " . $e->getMessage());
         return false;
     }
 }
@@ -142,9 +114,8 @@ function updateUserPoints($db, $user_id, $net_points) {
         // Prepare SQL to update points
         $stmt = $db->prepare("UPDATE users SET points = points + ? WHERE user_id = ?");
         if (!$stmt) {
-            $error_message = "Prepare failed: " . $db->error;
-            file_put_contents('logs/update_user_points_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("updateUserPoints: prepare failed: " . $db->error);
+            throw new Exception("A database error occurred.");
         }
 
         // Bind parameters
@@ -152,20 +123,14 @@ function updateUserPoints($db, $user_id, $net_points) {
 
         // Execute query
         if (!$stmt->execute()) {
-            $error_message = "Execute failed: " . $stmt->error;
-            file_put_contents('logs/update_user_points_log.txt', $error_message . "\n", FILE_APPEND);
-            throw new Exception($error_message);
+            error_log("updateUserPoints: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
-
-        // Log success
-        file_put_contents('logs/update_user_points_log.txt', "User points updated successfully. User ID: $user_id, Net Points: $net_points\n", FILE_APPEND);
 
         return true;
 
     } catch (Exception $e) {
-        $error_message = "Update User Points Error: " . $e->getMessage();
-        file_put_contents('logs/update_user_points_log.txt', $error_message . "\n", FILE_APPEND);
-        error_log($error_message);
+        error_log("Update User Points Error: " . $e->getMessage());
         return false;
     }
 }

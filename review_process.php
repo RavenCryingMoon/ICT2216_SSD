@@ -49,7 +49,8 @@ try {
         );
 
         if (!$stmt) {
-            throw new Exception("Prepare failed: " . $conn->error);
+            error_log("review_process: prepare failed: " . $conn->error);
+            throw new Exception("A database error occurred.");
         }
 
         $stmt->bind_param("i", $product_id);
@@ -160,7 +161,8 @@ try {
         );
 
         if (!$stmt) {
-            throw new Exception("Prepare failed: " . $conn->error);
+            error_log("review_process: prepare failed: " . $conn->error);
+            throw new Exception("A database error occurred.");
         }
 
         $stmt->bind_param(
@@ -173,7 +175,8 @@ try {
         );
 
         if (!$stmt->execute()) {
-            throw new Exception("Execute failed: " . $stmt->error);
+            error_log("review_process: execute failed: " . $stmt->error);
+            throw new Exception("A database error occurred.");
         }
         $stmt->close();
 
@@ -188,9 +191,10 @@ try {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "Unknown action."]);
 } catch (Exception $e) {
+    error_log("review_process: " . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         "success" => false,
-        "message" => "Server error: " . $e->getMessage(),
+        "message" => "An error occurred. Please try again later.",
     ]);
 }
