@@ -61,6 +61,7 @@ try {
     echo json_encode(["success" => false, "message" => "Invalid verification code."]);
 
 } catch (Exception $e) {
-    echo json_encode(["success" => false, "message" => "Server error: " . $e->getMessage()]);
+    error_log("verify_reset_2fa: " . $e->getMessage());
+    echo json_encode(["success" => false, "message" => "An error occurred. Please try again later."]);
 }
 ?>

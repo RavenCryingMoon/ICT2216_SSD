@@ -2,6 +2,8 @@
 //ini_set('display_errors', 1);
 //ini_set('display_startup_errors', 1);
 //error_reporting(E_ALL);
+require_once __DIR__ . '/error_helper.php';
+
 function viewordersdetail($userID, $orderNum)
 {
     global $errorMsg, $success;
@@ -130,10 +132,8 @@ function viewordersdetail($userID, $orderNum)
         }   
     } 
     catch (Exception $e) {
-        
-        // Return a generic error message to the user
-        //$errorMsg = "An error occurred while retrieving order details." ;
-        $errorMsg = $e->getMessage();
+        error_log("viewordersdetail: " . $e->getMessage());
+        $errorMsg = safeErrorMessage($e);
         $success = false;
         return $orders;
     }

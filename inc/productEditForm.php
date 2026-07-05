@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 
 require_once '../session_manager.php';
 require_once '../csrf_helper.php';
+require_once '../error_helper.php';
 include_once '../devFunctions.php';
 
 checkAdminAccess();
@@ -97,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         exit;
     } catch (Exception $e) {
         error_log("Error updating product: " . $e->getMessage());
-        header("Location: ../dev.php?error=" . urlencode($e->getMessage()));
+        header("Location: ../dev.php?error=" . urlencode(safeErrorMessage($e)));
         exit;
     }
 } else {

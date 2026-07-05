@@ -13,5 +13,6 @@ try {
     $db = Database::getInstance();
     $conn = $db->getConnection();
 } catch (Exception $e) {
-    die("Database connection error: " . $e->getMessage());
+    error_log("product_db.php connection error: " . $e->getMessage());
+    die("An error occurred. Please try again later.");
 }

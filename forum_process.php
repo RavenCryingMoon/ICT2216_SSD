@@ -5,6 +5,7 @@ header('Content-Type: application/json');
 require_once 'session_manager.php';
 require_once 'db.php';
 require_once 'csrf_helper.php';
+require_once 'error_helper.php';
 
 $response = ['success' => false, 'message' => ''];
 
@@ -165,7 +166,8 @@ try {
     }
 
 } catch (Exception $e) {
-    $response['message'] = $e->getMessage();
+    error_log("forum_process: " . $e->getMessage());
+    $response['message'] = safeErrorMessage($e);
 }
 
 ob_end_clean();

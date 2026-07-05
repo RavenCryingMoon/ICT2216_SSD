@@ -2,12 +2,12 @@
 // Disable error display and enable error logging
 ini_set('display_errors', 0);
 ini_set('log_errors', 1);
-ini_set('error_log', 'php-error.log');
 error_log("Starting profile update request");
 
 require_once 'session_manager.php';
 require_once 'db.php';
 require_once 'csrf_helper.php';
+require_once 'error_helper.php';
 
 // Set strict content type
 header('Content-Type: application/json');
@@ -228,14 +228,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $conn->prepare($sql);
                 
                 if (!$stmt) {
-                    throw new Exception('Failed to prepare statement: ' . $conn->error);
+                    error_log('Failed to prepare statement: ' . $conn->error);
+                    throw new Exception('A database error occurred.');
                 }
-                
+
                 // Bind parameters dynamically
                 $stmt->bind_param($types, ...$params);
-                
+
                 if (!$stmt->execute()) {
-                    throw new Exception('Failed to update user profile: ' . $stmt->error);
+                    error_log('Failed to update user profile: ' . $stmt->error);
+                    throw new Exception('A database error occurred.');
                 }
                 
                 error_log("User profile updated successfully: " . $stmt->affected_rows . " row(s) affected");
@@ -267,7 +269,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->bind_param("i", $userId);
                 
                 if (!$stmt->execute()) {
-                    throw new Exception('Failed to remove shipping address reference: ' . $stmt->error);
+                    error_log('Failed to remove shipping address reference: ' . $stmt->error);
+                    throw new Exception('A database error occurred.');
                 }
                 
                 error_log("Shipping address reference removed: " . $stmt->affected_rows . " row(s) affected");
@@ -320,7 +323,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     if (!$stmt->execute()) {
                         error_log("Update Error: " . $stmt->error);
-                        throw new Exception('Failed to update shipping address: ' . $stmt->error);
+                        throw new Exception('A database error occurred.');
                     }
                     
                     error_log("Successfully updated address: " . $stmt->affected_rows . " row(s) affected");
@@ -349,7 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     if (!$stmt->execute()) {
                         error_log("Insert Error: " . $stmt->error);
-                        throw new Exception('Failed to insert new address: ' . $stmt->error);
+                        throw new Exception('A database error occurred.');
                     }
                     
                     $addressId = $stmt->insert_id;
@@ -368,7 +371,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     if (!$stmt->execute()) {
                         error_log("Update Error (user table): " . $stmt->error);
-                        throw new Exception('Failed to update default shipping address: ' . $stmt->error);
+                        throw new Exception('A database error occurred.');
                     }
                     
                     error_log("Successfully updated user default_shipping_address_id: " . $stmt->affected_rows . " row(s) affected");
@@ -398,7 +401,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log("Critical error: " . $e->getMessage());
         error_log("Stack trace: " . $e->getTraceAsString());
         http_response_code(500); // Explicitly set 500 error
-        echo json_encode(['success' => false, 'message' => 'Error updating profile: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => 'Error updating profile: ' . safeErrorMessage($e)]);
         exit();
     }
     exit(); // Make sure to exit after sending the JSON response

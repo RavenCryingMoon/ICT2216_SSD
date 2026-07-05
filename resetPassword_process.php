@@ -7,6 +7,7 @@ error_reporting(E_ALL);
 header('Content-Type: application/json');
 require_once "validation_helper.php";
 require_once "db.php";
+require_once "error_helper.php";
 
 try {
     require_once "session_manager.php";
@@ -86,6 +87,6 @@ try {
     error_log("Password reset error: " . $e->getMessage());
     echo json_encode([
         "success" => false,
-        "message" => $e->getMessage()
+        "message" => safeErrorMessage($e)
     ]);
 }

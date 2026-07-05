@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 
 require_once '../session_manager.php';
 require_once '../csrf_helper.php';
+require_once '../error_helper.php';
 require_once '../devFunctions.php';
 header('Content-Type: application/json');
 
@@ -36,7 +37,8 @@ try {
     // Return success response
     echo json_encode(['success' => true]);
 } catch (Exception $e) {
+    error_log("productDeleteForm: " . $e->getMessage());
     http_response_code(400);
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => safeErrorMessage($e)]);
 }
 ?>
