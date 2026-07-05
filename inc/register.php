@@ -109,9 +109,6 @@ document.getElementById('register-form').addEventListener('submit', function(eve
         if (password.length < 8) {
             throw new Error('Password must be at least 8 characters long');
         }
-        if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
-            throw new Error('Password must contain at least one uppercase letter, one lowercase letter, and one number');
-        }
 
         // Password confirmation
         if (password !== confirmPassword) {

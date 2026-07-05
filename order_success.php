@@ -8,6 +8,7 @@
 require_once "session_manager.php";
 require __DIR__ . "/config.php";
 require __DIR__ . "/db.php";
+require __DIR__ . "/error_helper.php";
 
 $hasError = false;
 $errorMessage = "";
@@ -54,8 +55,8 @@ try {
     }
 } catch (Exception $e) {
     $hasError = true;
-    $errorMessage = $e->getMessage();
     error_log("Order Success Error: " . $e->getMessage());
+    $errorMessage = safeErrorMessage($e);
 }
 ?>
 <!DOCTYPE html>

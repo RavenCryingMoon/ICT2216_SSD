@@ -1,4 +1,9 @@
 <?php
+ini_set('display_errors', 0);
+ini_set('display_startup_errors', 0);
+ini_set('log_errors', 1);
+error_reporting(E_ALL);
+
 require_once 'session_manager.php';
 header('Content-Type: application/json');
 require_once 'csrf_helper.php';
@@ -97,7 +102,14 @@ try {
         'message' => $message
     ]);
 
-}   finally {
+} catch (Exception $e) {
+    error_log("add_to_cart: " . $e->getMessage());
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'An error occurred. Please try again later.'
+    ]);
+} finally {
     // Connection is managed by Database singleton - do not close here
 }
 ?>

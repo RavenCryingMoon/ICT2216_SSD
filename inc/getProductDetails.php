@@ -4,6 +4,7 @@
 
 // Enable error reporting for debugging
 require_once '../product_db.php';
+require_once '../error_helper.php';
 header('Content-Type: application/json');
 
 try {
@@ -28,7 +29,8 @@ try {
 
     echo json_encode($product);
 } catch (Exception $e) {
+    error_log("getProductDetails: " . $e->getMessage());
     http_response_code(400);
-    echo json_encode(['error' => $e->getMessage()]);
+    echo json_encode(['error' => safeErrorMessage($e)]);
 }
 ?>

@@ -2,7 +2,9 @@
 require_once "session_manager.php";
 require_once "cartFunctions.php";
 require_once "checkout_functions.php";
+require_once "csrf_helper.php";
 require_once "db.php";
+require_once "error_helper.php";
 
 // Always fetch cart items fresh — do not rely on require_once get_cart.php
 // which may be a no-op if inc/cart.php already included it.
@@ -24,9 +26,7 @@ try {
         );
     }
     // Generate CSRF token if not set
-    if (!isset($_SESSION["csrf_token"])) {
-        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-    }
+    generateCsrfToken();
 
     // Fetch user points from the database
     $userID = $_SESSION["user_id"] ?? null;
@@ -69,11 +69,8 @@ try {
     // Handle form submission securely
     if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["first_name"])) {
         // Validate CSRF token
-        if (
-            !isset($_POST["csrf_token"]) ||
-            $_POST["csrf_token"] !== $_SESSION["csrf_token"]
-        ) {
-            die("Invalid CSRF token.");
+        if (!validateCsrfToken($_POST["csrf_token"] ?? "")) {
+            die("Your session has expired. Please refresh the page and try again.");
         }
 
         // Check which shipping option was selected
@@ -135,12 +132,12 @@ try {
     $_SESSION["total"] = $totals["total"];
     $_SESSION["cart_items"] = $cartItems;
 } catch (Exception $e) {
-    // Set error flag and message
-    $hasError = true;
-    $errorMessage = $e->getMessage();
-
     // Log the error for debugging
     error_log("Checkout Error: " . $e->getMessage());
+
+    // Set error flag and message
+    $hasError = true;
+    $errorMessage = safeErrorMessage($e);
 }
 ?>
 
