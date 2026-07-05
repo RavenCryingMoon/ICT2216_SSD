@@ -84,46 +84,4 @@ function validateId($id) {
     }
     return (int)$id;
 }
-
-function getClientIp() {
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-
-    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-        $ip = trim($ips[0]);
-    } elseif (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-        $ip = $_SERVER['HTTP_CLIENT_IP'];
-    } elseif (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-        $ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
-    }
-
-    if (!filter_var($ip, FILTER_VALIDATE_IP)) {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-    }
-
-    return $ip;
-}
-
-function isIpRateLimited($conn, $ip, $maxAttempts = 20, $windowSeconds = 3600) {
-    if (!$conn || !is_string($ip) || empty($ip)) {
-        return false;
-    }
-
-    $cutoffTime = date('Y-m-d H:i:s', time() - $windowSeconds);
-    $stmt = $conn->prepare(
-        "SELECT COUNT(*) AS attempt_count FROM audit_logs WHERE action = 'login_failed' AND ip_address = ? AND created_at > ?"
-    );
-
-    if (!$stmt) {
-        return false;
-    }
-
-    $stmt->bind_param('ss', $ip, $cutoffTime);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-    $stmt->close();
-
-    return ((int) ($row['attempt_count'] ?? 0)) >= $maxAttempts;
-}
 ?>

@@ -41,15 +41,12 @@ if (isset($_SESSION['reset_2fa_attempts']) && $_SESSION['reset_2fa_attempts'] >=
 }
 
 try {
-    // Check the OTP against its hash. The plaintext OTP is never stored in the
-    // session, so this comparison (not a prior plaintext match) is the only
-    // gate -- and it must run in constant time to avoid leaking timing info.
-    $expectedHash = $_SESSION['reset_email_otp_hash'] ?? null;
-    if ($expectedHash !== null && hash_equals($expectedHash, hash('sha256', $code))) {
+    // Check if it is an Email OTP
+    if (isset($_SESSION['reset_email_otp']) && $code === $_SESSION['reset_email_otp']) {
         if (time() <= $_SESSION['reset_email_otp_expires']) {
             $_SESSION['reset_authorized_email'] = $_SESSION['reset_user_email'];
-            unset($_SESSION['reset_user_email'], $_SESSION['reset_user_id'], $_SESSION['reset_2fa_attempts'], $_SESSION['reset_email_otp_expires'], $_SESSION['reset_email_otp_hash']);
-
+            unset($_SESSION['reset_user_email'], $_SESSION['reset_user_id'], $_SESSION['reset_2fa_attempts'], $_SESSION['reset_email_otp'], $_SESSION['reset_email_otp_expires']);
+            
             echo json_encode(["success" => true, "message" => "Email OTP verified."]);
             exit();
         } else {
