@@ -45,8 +45,14 @@ jobs:
       - name: Install Gitleaks CLI
         run: |
           GITLEAKS_VERSION="8.24.3"
-          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-            | tar -xz gitleaks
+          ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          BASE_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+
+          curl -sSLO "${BASE_URL}/${ARCHIVE}"
+          curl -sSLO "${BASE_URL}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --ignore-missing -c "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+
+          tar -xzf "${ARCHIVE}" gitleaks
           sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
 
       - name: Scan for exposed secrets with Gitleaks
