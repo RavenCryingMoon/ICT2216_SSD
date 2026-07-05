@@ -8,10 +8,10 @@
             <h2>Log in</h2>
             <p>Welcome back! Please enter your details.</p>
             <label for="login-email">Email</label>
-            <input type="email" id="login-email" name="login-email" required>
+            <input type="email" id="login-email" name="login-email" required maxlength="255">
 
             <label for="login-password">Password</label>
-            <input type="password" id="login-password" name="login-password" required>
+            <input type="password" id="login-password" name="login-password" required minlength="8" maxlength="128">
 
             <p><a href="#" id="forgot-password-link">Forgot Password?</a></p>
             <button type="submit" class="login-submit">Login</button>
@@ -26,7 +26,7 @@
         <p>Please enter your email</p>
         <form id="forgot-password-form" class="login-form">
             <label for="forgot-email">Email</label>
-            <input type="email" id="forgot-email" name="forgot-email" required>
+            <input type="email" id="forgot-email" name="forgot-email" required maxlength="255">
 
             <button type="submit" class="forgot-submit">Reset Password</button>
 
@@ -42,7 +42,7 @@
         <p>Please enter the OTP sent to your Email. <br><br><a href="support.php" style="color:#007bff; text-decoration:none;">Lost access to your email? Contact Support</a></p>
         <form id="reset-2fa-form" class="login-form">
             <label for="reset-2fa-code">Email OTP Code</label>
-            <input type="text" id="reset-2fa-code" name="code" required>
+            <input type="text" id="reset-2fa-code" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="Enter the 6-digit OTP code">
 
             <button type="submit" class="reset-submit">Verify Code</button>
 
@@ -58,10 +58,10 @@
             <input type="hidden" id="email" name="email" value="">
 
             <label for="new-password">New Password</label>
-            <input type="password" id="new-password" name="new-password" required>
+            <input type="password" id="new-password" name="new-password" required minlength="8" maxlength="128" title="Minimum 8 characters long.">
 
             <label for="confirm-password">Confirm Password</label>
-            <input type="password" id="confirm-password" name="confirm-password" required>
+            <input type="password" id="confirm-password" name="confirm-password" required minlength="8" maxlength="128">
 
             <button type="submit" class="reset-submit">Reset Password</button>
 
@@ -90,8 +90,25 @@
         const forgotPasswordLink = document.getElementById("forgot-password-link");
         const backToLogin = document.getElementById("back-to-login");
 
+        function showFormError(containerId, message) {
+            const messageContainer = document.getElementById(containerId);
+            messageContainer.innerHTML = `<p>${message}</p>`;
+            messageContainer.style.color = 'red';
+        }
         document.getElementById('login-form').addEventListener('submit', function (event) {
             event.preventDefault();
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showFormError('login-message', 'Please enter a valid email address.');
+                return;
+            }
+            if (!password || password.length < 8) {
+                showFormError('login-message', 'Password must be at least 8 characters long.');
+                return;
+            }
 
             const formData = new FormData(this);
 
@@ -162,6 +179,12 @@
         document.getElementById('forgot-password-form').addEventListener('submit', function (event) {
             event.preventDefault();
 
+            const email = document.getElementById('forgot-email').value.trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showFormError('forgot-password-message', 'Please enter a valid email address.');
+                return;
+            }
+
             const formData = new FormData(this);
 
             fetch('forgotPassword_process.php', {
@@ -196,6 +219,12 @@
         document.getElementById('reset-2fa-form').addEventListener('submit', function (event) {
             event.preventDefault();
 
+            const otp = document.getElementById('reset-2fa-code').value.trim();
+            if (!/^\d{6}$/.test(otp)) {
+                showFormError('reset-2fa-message', 'OTP must be exactly 6 digits.');
+                return;
+            }
+
             const formData = new FormData(this);
 
             fetch('verify_reset_2fa.php', {
@@ -226,6 +255,17 @@
         // Handle Reset Password Form Submission
         document.getElementById('reset-password-form').addEventListener('submit', function (event) {
             event.preventDefault();
+
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            if (!isStrongPassword(newPassword)) {
+                showFormError('reset-password-message', 'Password must be at least 8 characters and include uppercase, lowercase, and a number.');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showFormError('reset-password-message', 'Passwords do not match.');
+                return;
+            }
 
             const formData = new FormData(this);
 
