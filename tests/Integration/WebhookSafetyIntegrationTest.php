@@ -4,11 +4,11 @@ require_once __DIR__ . '/HttpIntegrationTestCase.php';
 
 final class WebhookSafetyIntegrationTest extends HttpIntegrationTestCase
 {
-    public function testWebhookSafelyRejectsWhenStripeIsUnavailableOrPayloadIsInvalid(): void
+    public function testWebhookSkipsWhenStripeNotConfigured(): void
     {
         $response = $this->postForm('/webhook.php', []);
 
-        $this->assertContains($response['status'], [200, 400, 500]);
+        $this->assertContains($response['status'], [200, 500]);
 
         if ($response['status'] === 200) {
             $data = json_decode($response['body'], true);

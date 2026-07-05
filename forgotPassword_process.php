@@ -74,11 +74,10 @@ try {
     // the later OTP-verification step (verify_reset_2fa.php), which would otherwise
     // respond differently ("Invalid session state" vs "Invalid verification code").
     $otp = sprintf("%06d", random_int(0, 999999));
-    $otpHash = hash('sha256', $otp);
     $_SESSION['reset_user_email'] = $email;
     $_SESSION['reset_user_id'] = $userId;
+    $_SESSION['reset_email_otp'] = $otp;
     $_SESSION['reset_email_otp_expires'] = time() + 300; // 5 minutes
-    $_SESSION['reset_email_otp_hash'] = $otpHash;
     unset($_SESSION['reset_2fa_attempts'], $_SESSION['last_reset_2fa_attempt']);
 
     // Only actually deliver the OTP to real, non-admin accounts. Non-existent
