@@ -4,16 +4,19 @@ ini_set('display_startup_errors', 0);
 ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
-// Log to a custom file to isolate these errors
-ini_set('log_errors', 1);
-ini_set('error_log', __DIR__ . '/delete_user_errors.log');
-
 error_log('REQUEST_METHOD: ' . $_SERVER['REQUEST_METHOD']);
-error_log('POST data: ' . print_r($_POST, true));
+// Never log raw POST data here: create_user/edit_user submissions include
+// plaintext passwords, which must not end up in any log file.
+$postForLog = $_POST;
+if (isset($postForLog['password'])) {
+    $postForLog['password'] = '[redacted]';
+}
+error_log('POST data: ' . print_r($postForLog, true));
 // session_start();
 require_once "devFunctions.php";
 require_once "session_manager.php";
 require_once "csrf_helper.php";
+require_once "error_helper.php";
 
 // if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
 //     header("Location: index.php");
@@ -27,6 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user'])) {
 
     // Set content type for proper JSON response
     header('Content-Type: application/json');
+
+    requireCsrf();
 
     $userId = isset($_POST['user_id']) ? (int)$_POST['user_id'] : null;
     error_log('User ID to delete: ' . $userId); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
@@ -43,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user'])) {
     } catch (Exception $e) {
         error_log('Error deleting user: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => safeErrorMessage($e)]);
     }
     exit();
 }
@@ -66,9 +71,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_user'])) {
     header('Content-Type: application/json');
 
+    requireCsrf();
+
     try {
-        // Log the incoming request data
-        error_log('Received create user request: ' . print_r($_POST, true)); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        // Log the incoming request data (password redacted: never log credentials)
+        $createLogData = $_POST;
+        if (isset($createLogData['password'])) {
+            $createLogData['password'] = '[redacted]';
+        }
+        error_log('Received create user request: ' . print_r($createLogData, true)); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
 
         // Validate required fields
         $required = ['first_name', 'last_name', 'email', 'password', 'role'];
@@ -101,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_user'])) {
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => safeErrorMessage($e)
         ]);
     }
     exit();
@@ -110,6 +121,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_user'])) {
 //edit func
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_user'])) {
     header('Content-Type: application/json');
+
+    requireCsrf();
 
     try {
         $userId = $_POST['user_id'];
@@ -140,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_user'])) {
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => safeErrorMessage($e)
         ]);
     }
     exit();
@@ -149,6 +162,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_user'])) {
 //search func
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search_users'])) {
     header('Content-Type: application/json');
+
+    requireCsrf();
 
     try {
         $searchTerm = $_POST['search_term'] ?? '';
@@ -163,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search_users'])) {
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => safeErrorMessage($e)
         ]);
     }
     exit();
@@ -183,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => $e->getMessage()
+            'message' => safeErrorMessage($e)
         ]);
     }
     exit();

@@ -106,7 +106,7 @@ if ($userId) {
         echo json_encode(['success' => true]);
     } catch (Exception $e) {
         error_log("Exception in update_cart: " . $e->getMessage());
-        echo json_encode(['success' => false, 'message' => 'Error processing request: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => 'An error occurred. Please try again later.']);
     }
 } else {
     echo json_encode(['success' => true, 'message' => 'Guest cart updated']);

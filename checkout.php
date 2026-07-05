@@ -4,6 +4,7 @@ require_once "cartFunctions.php";
 require_once "checkout_functions.php";
 require_once "csrf_helper.php";
 require_once "db.php";
+require_once "error_helper.php";
 
 // Always fetch cart items fresh — do not rely on require_once get_cart.php
 // which may be a no-op if inc/cart.php already included it.
@@ -131,12 +132,12 @@ try {
     $_SESSION["total"] = $totals["total"];
     $_SESSION["cart_items"] = $cartItems;
 } catch (Exception $e) {
-    // Set error flag and message
-    $hasError = true;
-    $errorMessage = $e->getMessage();
-
     // Log the error for debugging
     error_log("Checkout Error: " . $e->getMessage());
+
+    // Set error flag and message
+    $hasError = true;
+    $errorMessage = safeErrorMessage($e);
 }
 ?>
 

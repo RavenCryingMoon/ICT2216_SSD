@@ -15,7 +15,8 @@ $selectedBrand = isset($_GET["brand"]) ? trim($_GET["brand"]) : null;
 if ($selectedBrand !== null && $selectedBrand !== "") {
     $stmt = $conn->prepare("SELECT * FROM product WHERE brand = ?");
     if (!$stmt) {
-        die("Prepare failed: " . $conn->error);
+        error_log("Brands page query prepare failed: " . $conn->error);
+        die("An error occurred. Please try again later.");
     }
     $stmt->bind_param("s", $selectedBrand);
     $stmt->execute();
@@ -24,7 +25,8 @@ if ($selectedBrand !== null && $selectedBrand !== "") {
 } else {
     $stmt = $conn->prepare("SELECT * FROM product");
     if (!$stmt) {
-        die("Prepare failed: " . $conn->error);
+        error_log("Brands page query prepare failed: " . $conn->error);
+        die("An error occurred. Please try again later.");
     }
     $stmt->execute();
     $resultProduct = $stmt->get_result();
