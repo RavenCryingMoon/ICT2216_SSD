@@ -7,7 +7,7 @@ This guide covers three deployment paths:
 - **Local development with Docker Compose**
 - **Production deployment on AWS EC2 (automated via CI/CD)**
 
----
+--- 
 
 ## Table of Contents
 
