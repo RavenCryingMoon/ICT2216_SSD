@@ -1,34 +1,38 @@
-# PRISM — Setup & Deployment Guide
+PRISM — Setup & Deployment Guide
 
-PRISM is a secure mobile e-commerce web application built with PHP 8.2, MySQL 8, and vanilla JavaScript. It is an academic project for **ICT2216 Secure Software Development**.
+PRISM is a secure mobile e-commerce web application built with PHP 8.2, MySQL 8, and vanilla JavaScript. It is an academic project for ICT2216 Secure Software Development.
 
 This guide covers three deployment paths:
-- **Local development with XAMPP**
-- **Local development with Docker Compose**
-- **Production deployment on AWS EC2 (automated via CI/CD)**
 
---- 
 
-## Table of Contents
+Local development with XAMPP
+Local development with Docker Compose
+Production deployment on AWS EC2 (automated via CI/CD)
 
-1. [CI/CD Pipeline](#part-1--cicd-pipeline)
-2. [Local Development (XAMPP)](#part-2--local-development-xampp)
-3. [Local Development (Docker Compose)](#part-3--local-development-docker-compose)
-4. [Running Tests](#part-4--running-tests)
-5. [EC2 Production Deployment](#part-5--ec2-production-deployment)
-6. [Default Accounts](#part-6--default-accounts)
-7. [Key Pages](#part-7--key-pages)
-8. [Stripe Setup](#part-8--stripe-setup)
-9. [Folder Reference](#part-9--folder-reference)
-10. [Troubleshooting](#part-10--troubleshooting)
 
----
 
-## Part 1 — CI/CD Pipeline
+Table of Contents
 
-PRISM uses a **GitHub Actions** pipeline (`.github/workflows/ci-cd.yml`) that runs automatically on every push and pull request to `main`. The pipeline consists of **five sequential jobs**:
 
-```
+CI/CD Pipeline
+Local Development (XAMPP)
+Local Development (Docker Compose)
+Running Tests
+EC2 Production Deployment
+Default Accounts
+Key Pages
+Stripe Setup
+Folder Reference
+Troubleshooting
+Environment Variables Reference
+Security Controls Deep-Dive
+
+
+
+Part 1 — CI/CD Pipeline
+
+PRISM uses a GitHub Actions pipeline (.github/workflows/ci-cd.yml) that runs automatically on every push and pull request to main. The pipeline consists of five sequential jobs:
+
 push / PR to main
        │
        ├─ Job 1: Build & Lint  ──────────────────────────── (all triggers)
@@ -61,90 +65,70 @@ push / PR to main
             ├─ Pulls the new image from GHCR
             ├─ Stops and removes the old container
             └─ Starts the new container (ports 80 & 443, --env-file .env)
-```
 
-### Required GitHub Secrets
+Required GitHub Secrets
 
-The following secrets must be configured in **Settings → Secrets and variables → Actions** for the full pipeline to work:
+The following secrets must be configured in Settings → Secrets and variables → Actions for the full pipeline to work:
 
-| Secret | Used By | Description |
-|--------|---------|-------------|
-| `GITHUB_TOKEN` | Jobs 2, 4 | Auto-provided by GitHub; grants GHCR push & Gitleaks access |
-| `STRIPE_SECRET_KEY` | Job 3 | Stripe secret key (written to CI `.env`) |
-| `STRIPE_PUBLIC_KEY` | Job 3 | Stripe publishable key (written to CI `.env`) |
-| `SMTP_HOST` | Job 3 | SMTP server hostname |
-| `SMTP_USER` | Job 3 | SMTP username / email |
-| `SMTP_PASS` | Job 3 | SMTP password / app password |
-| `EC2_SSH_PRIVATE_KEY` | Job 5 | Private key to SSH into the EC2 instance |
-| `EC2_HOST` | Job 5 | Public IP or hostname of the EC2 instance |
-| `EC2_USER` | Job 5 | SSH username on EC2 (e.g. `ubuntu`) |
-| `EC2_DEPLOY_PATH` | Job 5 | Absolute path on EC2 where the `.env` file lives |
+SecretUsed ByDescriptionGITHUB_TOKENJobs 2, 4Auto-provided by GitHub; grants GHCR push & Gitleaks accessSTRIPE_SECRET_KEYJob 3Stripe secret key (written to CI .env)STRIPE_PUBLIC_KEYJob 3Stripe publishable key (written to CI .env)SMTP_HOSTJob 3SMTP server hostnameSMTP_USERJob 3SMTP username / emailSMTP_PASSJob 3SMTP password / app passwordEC2_SSH_PRIVATE_KEYJob 5Private key to SSH into the EC2 instanceEC2_HOSTJob 5Public IP or hostname of the EC2 instanceEC2_USERJob 5SSH username on EC2 (e.g. ubuntu)EC2_DEPLOY_PATHJob 5Absolute path on EC2 where the .env file lives
 
-> **Stripe/SMTP secrets are optional for the CI database test** — missing values will simply write empty strings into the CI `.env`, which only affects Stripe and email features.
 
----
+Stripe/SMTP secrets are optional for the CI database test — missing values will simply write empty strings into the CI .env, which only affects Stripe and email features.
 
-## Part 2 — Local Development (XAMPP)
 
-### Prerequisites
 
-| Tool | Version | Notes |
-|------|---------|-------|
-| XAMPP | 8.x | Includes Apache, MySQL, PHP 8.2 |
-| Composer | 2.x | PHP dependency manager |
-| Git | Any | For cloning the repo |
 
----
+Part 2 — Local Development (XAMPP)
 
-### 2.1 Clone / Place the Project
+Prerequisites
 
-Place the `ICT2216_SSD` folder inside your XAMPP `htdocs` directory:
+ToolVersionNotesXAMPP8.xIncludes Apache, MySQL, PHP 8.2Composer2.xPHP dependency managerGitAnyFor cloning the repo
 
-```
+
+2.1 Clone / Place the Project
+
+Place the ICT2216_SSD folder inside your XAMPP htdocs directory:
+
 C:\xampp\htdocs\ICT2216_SSD\
-```
 
----
 
-### 2.2 Start XAMPP
+2.2 Start XAMPP
 
-1. Open the **XAMPP Control Panel**
-2. Click **Start** next to **Apache**
-3. Click **Start** next to **MySQL**
 
----
+Open the XAMPP Control Panel
+Click Start next to Apache
+Click Start next to MySQL
 
-### 2.3 Install PHP Dependencies
+
+
+2.3 Install PHP Dependencies
 
 Open a terminal in the project root and run:
 
-```
 cd C:\xampp\htdocs\ICT2216_SSD
 composer install
-```
 
 This installs:
-- `stripe/stripe-php` — Stripe payment integration
-- `vlucas/phpdotenv` — `.env` file loader
-- `phpmailer/phpmailer` — Email integration for OTPs
-- `spomky-labs/otphp` — TOTP/HOTP library for 2FA
-- `chillerlan/php-qrcode` — QR code generation for 2FA setup
-- `phpunit/phpunit` (dev) — automated test runner (see [Part 4](#part-4--running-tests))
 
----
 
-### 2.4 Configure Environment
+stripe/stripe-php — Stripe payment integration
+vlucas/phpdotenv — .env file loader
+phpmailer/phpmailer — Email integration for OTPs
+spomky-labs/otphp — TOTP/HOTP library for 2FA
+chillerlan/php-qrcode — QR code generation for 2FA setup
+phpunit/phpunit (dev) — automated test runner (see Part 4)
+
+
+
+2.4 Configure Environment
 
 Copy the example environment file and fill in your values:
 
-```
 copy .env.example .env
-```
 
-Edit `.env`:
+Edit .env:
 
-```env
-DB_HOST=localhost
+envDB_HOST=localhost
 DB_USER=root
 DB_PASS=
 DB_NAME=prism_db
@@ -159,112 +143,116 @@ SMTP_USER=
 SMTP_PASS=
 SMTP_PORT=587
 SMTP_FROM=noreply@prism.com
-```
 
-> **How Configuration Works**: PRISM uses `config.php` to safely load variables from `.env` via `vlucas/phpdotenv`. `config.php` parses the `.env` file and defines PHP constants. The hardcoded values in `config.php` are strictly **local development fallbacks** used only if `.env` is missing or a key is omitted.
->
-> **Security Rule**: Always store real credentials in `.env`. The `.env` file is git-ignored to prevent secret leaks; `config.php` is tracked and contains only non-sensitive placeholder defaults.
 
-> **Note:** If you have no Stripe keys yet, leave them blank. Stripe-dependent pages (payment, webhook) will not work, but all other pages will.
+How Configuration Works: PRISM uses config.php to safely load variables from .env via vlucas/phpdotenv. config.php parses the .env file and defines PHP constants. The hardcoded values in config.php are strictly local development fallbacks used only if .env is missing or a key is omitted.
 
----
+Security Rule: Always store real credentials in .env. The .env file is git-ignored to prevent secret leaks; config.php is tracked and contains only non-sensitive placeholder defaults.
 
-### 2.5 Set Up the Database
 
-#### Option A — phpMyAdmin (recommended)
 
-1. Open `http://localhost/phpmyadmin`
-2. Click **Import**
-3. Import `db/schema.sql` — creates the `prism_db` database and all tables
-4. Import `db/seed.sql` — populates sample products and the default admin account
 
-*(To wipe and reset completely, import `forceschema.sql` then `forceseed.sql` instead — they include `DROP IF EXISTS` statements.)*
+Note: If you have no Stripe keys yet, leave them blank. Stripe-dependent pages (payment, webhook) will not work, but all other pages will.
 
-#### Option B — Command line
 
-```bash
-"C:\xampp\mysql\bin\mysql.exe" -u root < db/schema.sql
+
+
+2.5 Set Up the Database
+
+Option A — phpMyAdmin (recommended)
+
+
+Open http://localhost/phpmyadmin
+Click Import
+Import db/schema.sql — creates the prism_db database and all tables
+Import db/seed.sql — populates sample products and the default admin account
+
+
+(To wipe and reset completely, import forceschema.sql then forceseed.sql instead — they include DROP IF EXISTS statements.)
+
+Option B — Command line
+
+bash"C:\xampp\mysql\bin\mysql.exe" -u root < db/schema.sql
 "C:\xampp\mysql\bin\mysql.exe" -u root < db/seed.sql
-```
 
-> **Warning:** Only run `seed.sql` once. Running it again will create duplicate products. Use `forceseed.sql` to re-seed safely.
 
-> **Migrations:** `schema.sql` already includes every column the app needs (account lockout, support ticket tokens, etc.), so a fresh install does **not** need to run the migration files. `db/add_account_lockout.sql` and `db/add_support_ticket_token.sql` are only for upgrading a pre-existing/legacy database that predates those columns.
+Warning: Only run seed.sql once. Running it again will create duplicate products. Use forceseed.sql to re-seed safely.
 
----
 
-### 2.6 Open the Site
 
-Visit: `http://localhost/ICT2216_SSD/`
 
----
+Migrations: schema.sql already includes every column the app needs (account lockout, support ticket tokens, etc.), so a fresh install does not need to run the migration files. db/add_account_lockout.sql and db/add_support_ticket_token.sql are only for upgrading a pre-existing/legacy database that predates those columns.
 
-### 2.7 Local Development: Password Reset & Email OTPs
 
-PRISM uses **PHPMailer** to send OTPs for registration and password reset. If `SMTP_HOST` is left blank in `.env`, PRISM silently falls back to logging the OTP to the Apache error log.
 
-**How to find your local fallback OTP:**
-1. Submit your email on the **Forgot Password** form.
-2. Open your XAMPP Apache error log (usually at `C:\xampp\apache\logs\error.log`).
-3. Look for a block like:
-   ```text
-   [Mon Oct 24 10:15:30.123456 2026] [php:notice] PASSWORD RESET OTP FOR test@example.com IS: 123456
-   ```
-4. Enter this 6-digit code on the reset verification page.
 
----
+2.6 Open the Site
 
-## Part 3 — Local Development (Docker Compose)
+Visit: http://localhost/ICT2216_SSD/
+
+
+2.7 Local Development: Password Reset & Email OTPs
+
+PRISM uses PHPMailer to send OTPs for registration and password reset. If SMTP_HOST is left blank in .env, PRISM silently falls back to logging the OTP to the Apache error log.
+
+How to find your local fallback OTP:
+
+
+Submit your email on the Forgot Password form.
+Open your XAMPP Apache error log (usually at C:\xampp\apache\logs\error.log).
+Look for a block like:
+
+
+text   [Mon Oct 24 10:15:30.123456 2026] [php:notice] PASSWORD RESET OTP FOR test@example.com IS: 123456
+
+
+Enter this 6-digit code on the reset verification page.
+
+
+
+Part 3 — Local Development (Docker Compose)
 
 Docker Compose is the fastest way to spin up an isolated local environment without XAMPP.
 
-### Prerequisites
+Prerequisites
 
-| Tool | Version |
-|------|---------|
-| Docker Desktop | Latest |
-| Docker Compose | v2 (bundled with Docker Desktop) |
+ToolVersionDocker DesktopLatestDocker Composev2 (bundled with Docker Desktop)
 
-### 3.1 Start the Stack
+3.1 Start the Stack
 
-```bash
-docker compose up --build
-```
+bashdocker compose up --build
 
 This starts two containers:
-- **`web`** — PHP 8.2 + Apache (HTTP on `8080`, HTTPS on `8443`)
-- **`db`** — MySQL 8 with `prism_db` auto-created from `db/schema.sql` and `db/seed.sql`
 
-The web container reads DB credentials from environment variables set in `docker-compose.yml`. Optional secrets (Stripe, SMTP) are passed through from your host `.env` file.
 
-### 3.2 Access the Site
+web — PHP 8.2 + Apache (HTTP on 8080, HTTPS on 8443)
+db — MySQL 8 with prism_db auto-created from db/schema.sql and db/seed.sql
 
-| URL | Description |
-|-----|-------------|
-| `http://localhost:8080/` | HTTP (auto-redirected to HTTPS for non-local hosts) |
-| `https://localhost:8443/` | HTTPS with self-signed cert (browser warning expected) |
 
-### 3.3 Stop the Stack
+The web container reads DB credentials from environment variables set in docker-compose.yml. Optional secrets (Stripe, SMTP) are passed through from your host .env file.
 
-```bash
-docker compose down
-```
+3.2 Access the Site
+
+URLDescriptionhttp://localhost:8080/HTTP (auto-redirected to HTTPS for non-local hosts)https://localhost:8443/HTTPS with self-signed cert (browser warning expected)
+
+3.3 Stop the Stack
+
+bashdocker compose down
 
 To also remove the MySQL volume (wipe the database):
 
-```bash
-docker compose down -v
-```
+bashdocker compose down -v
 
-> **Note:** The Docker image is also built and published automatically by the CI/CD pipeline (Job 4) to GHCR on every push to `main`.
 
----
+Note: The Docker image is also built and published automatically by the CI/CD pipeline (Job 4) to GHCR on every push to main.
 
-## Part 4 — Running Tests
 
-PRISM has a **PHPUnit** test suite (`phpunit.xml`) covering both unit and integration tests, run automatically in CI (Part 1, Job 3) but also runnable locally.
 
-```
+
+Part 4 — Running Tests
+
+PRISM has a PHPUnit test suite (phpunit.xml) covering both unit and integration tests, run automatically in CI (Part 1, Job 3) but also runnable locally.
+
 tests/
 ├── Unit/                                # Pure logic, no DB/HTTP required
 │   ├── ConfigUnitTest.php
@@ -287,12 +275,10 @@ tests/
     ├── SupportWorkflowIntegrationTest.php
     ├── SurveyWorkflowIntegrationTest.php
     └── TwoFactorBackupCodeIntegrationTest.php
-```
 
-### Run locally
+Run locally
 
-```bash
-composer install
+bashcomposer install
 
 # Unit tests only (no DB/server required)
 vendor/bin/phpunit --testsuite "Unit Tests"
@@ -300,62 +286,50 @@ vendor/bin/phpunit --testsuite "Unit Tests"
 # Full suite (requires the DB to be set up per Part 2.5, plus a running PHP server)
 php -S 127.0.0.1:8080 -t . &
 PRISM_BASE_URL=http://127.0.0.1:8080 vendor/bin/phpunit
-```
 
-Integration tests read the `PRISM_BASE_URL` environment variable to know which server to send HTTP requests to. If unset, they default to `https://ict2216_ssd-web-1` (the Docker Compose service hostname) — so when running locally outside Docker, always set `PRISM_BASE_URL` explicitly, as shown above.
+Integration tests read the PRISM_BASE_URL environment variable to know which server to send HTTP requests to. If unset, they default to https://ict2216_ssd-web-1 (the Docker Compose service hostname) — so when running locally outside Docker, always set PRISM_BASE_URL explicitly, as shown above.
 
----
 
-## Part 5 — EC2 Production Deployment
+Part 5 — EC2 Production Deployment
 
-> **CI/CD Auto-Deploy**: When code is pushed to `main` and all pipeline jobs pass, the EC2 instance is updated **automatically** (see Part 1, Job 5). The manual steps below are for **initial server setup only**.
 
-| Item | Value |
-|------|-------|
-| Public IP | `3.19.71.233` |
-| SSH Username | `student16` |
-| Key File | `ICT2216-AY2526-T3-student16.pem` |
-| OS | Ubuntu (AWS EC2) |
-| Stack | Docker + GHCR |
+CI/CD Auto-Deploy: When code is pushed to main and all pipeline jobs pass, the EC2 instance is updated automatically (see Part 1, Job 5). The manual steps below are for initial server setup only.
 
----
 
-### 5.1 Connect to the EC2 Instance
 
-**Mac / Linux:**
+ItemValuePublic IP3.19.71.233SSH Usernamestudent16Key FileICT2216-AY2526-T3-student16.pemOSUbuntu (AWS EC2)StackDocker + GHCR
 
-```bash
-chmod 400 ICT2216-AY2526-T3-student16.pem
+
+5.1 Connect to the EC2 Instance
+
+Mac / Linux:
+
+bashchmod 400 ICT2216-AY2526-T3-student16.pem
 ssh -i ICT2216-AY2526-T3-student16.pem student16@3.19.71.233
-```
 
-**Windows — PuTTY:**
-1. Open **PuTTYgen**, load `ICT2216-AY2526-T3-student16.pem`, save as `.ppk`.
-2. In **PuTTY**, set Host Name to `student16@3.19.71.233`, then under **Connection → SSH → Auth**, browse to the `.ppk` file and click **Open**.
+Windows — PuTTY:
 
----
 
-### 5.2 Install Docker on EC2
+Open PuTTYgen, load ICT2216-AY2526-T3-student16.pem, save as .ppk.
+In PuTTY, set Host Name to student16@3.19.71.233, then under Connection → SSH → Auth, browse to the .ppk file and click Open.
 
-```bash
-sudo apt update && sudo apt install -y docker.io
+
+
+5.2 Install Docker on EC2
+
+bashsudo apt update && sudo apt install -y docker.io
 sudo systemctl enable --now docker
 sudo usermod -aG docker $USER   # log out and back in after this
-```
 
----
 
-### 5.3 Create the Production `.env` File
+5.3 Create the Production .env File
 
-```bash
-mkdir -p ~/prism
+bashmkdir -p ~/prism
 nano ~/prism/.env
-```
 
 Fill in production values:
 
-```env
-DB_HOST=<rds-or-mysql-host>
+envDB_HOST=<rds-or-mysql-host>
 DB_USER=prism_user
 DB_PASS=your_secure_password
 DB_NAME=prism_db
@@ -370,24 +344,22 @@ SMTP_USER=your_email@gmail.com
 SMTP_PASS=your_gmail_app_password
 SMTP_PORT=587
 SMTP_FROM=noreply@prism.com
-```
 
 Set strict permissions:
 
-```bash
-chmod 600 ~/prism/.env
-```
+bashchmod 600 ~/prism/.env
 
-> Make sure the `EC2_DEPLOY_PATH` GitHub secret is set to the directory containing this `.env` (e.g. `/home/student16/prism`).
 
----
+Make sure the EC2_DEPLOY_PATH GitHub secret is set to the directory containing this .env (e.g. /home/student16/prism).
 
-### 5.4 First Manual Deploy
+
+
+
+5.4 First Manual Deploy
 
 On the first deployment (before CI/CD runs), pull and start the image manually:
 
-```bash
-echo "$GITHUB_TOKEN" | docker login ghcr.io -u <github-username> --password-stdin
+bashecho "$GITHUB_TOKEN" | docker login ghcr.io -u <github-username> --password-stdin
 docker pull ghcr.io/<org>/<repo>:latest
 docker run -d \
   --name prism-app \
@@ -396,96 +368,74 @@ docker run -d \
   -p 443:443 \
   --env-file ~/prism/.env \
   ghcr.io/<org>/<repo>:latest
-```
 
 After this, all subsequent deployments are handled automatically by the pipeline.
 
----
 
-### 5.5 EC2 Security Group
+5.5 EC2 Security Group
 
 Ensure the following inbound rules are set in the AWS Console:
 
-| Port | Protocol | Source | Purpose |
-|------|----------|--------|---------|
-| 22 | TCP | Your IP | SSH access |
-| 80 | TCP | 0.0.0.0/0 | HTTP (redirects to HTTPS) |
-| 443 | TCP | 0.0.0.0/0 | HTTPS |
+PortProtocolSourcePurpose22TCPYour IPSSH access80TCP0.0.0.0/0HTTP (redirects to HTTPS)443TCP0.0.0.0/0HTTPS
 
----
 
-## Part 6 — Default Accounts
+Part 6 — Default Accounts
 
-After running `seed.sql` (or starting Docker Compose), the following account is available:
+After running seed.sql (or starting Docker Compose), the following account is available:
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@example.com` | `Test1234` |
+RoleEmailPasswordAdminadmin@example.comTest1234
 
 Register a new account through the site for a standard user account.
 
----
 
-## Part 7 — Key Pages
+Part 7 — Key Pages
 
-| URL | Description |
-|-----|-------------|
-| `/index.php` | Home page |
-| `/brands.php` | Browse phones by brand |
-| `/phone.php` | Product detail page |
-| `/compare.php` | Side-by-side spec comparison |
-| `/survey.php` | PRISM Match recommendation survey |
-| `/community.php` | Community forum overview |
-| `/forum_thread.php` | View individual forum threads |
-| `/about.php` | About PRISM |
-| `/profile.php` | User profile (login required) |
-| `/edit_profile.php` | Edit profile details (login required) |
-| `/checkout.php` | Checkout (login + cart required) |
-| `/payment.php` | Stripe payment page |
-| `/order_success.php` | Order confirmation (Stripe and offline/mock payment flows) |
-| `/orders.php` | View your orders (login required) |
-| `/ordersdetail.php` | View a single order's details (login required) |
-| `/support.php` | Submit & check customer support tickets |
-| `/setup_2fa.php` | Set up TOTP two-factor authentication |
-| `/verify_2fa.php` | 2FA verification on login |
-| `/dev.php` | Admin dashboard (admin role required) |
+URLDescription/index.phpHome page/brands.phpBrowse phones by brand/phone.phpProduct detail page/compare.phpSide-by-side spec comparison/survey.phpPRISM Match recommendation survey/community.phpCommunity forum overview/forum_thread.phpView individual forum threads/about.phpAbout PRISM/profile.phpUser profile (login required)/edit_profile.phpEdit profile details (login required)/checkout.phpCheckout (login + cart required)/payment.phpStripe payment page/order_success.phpOrder confirmation (Stripe and offline/mock payment flows)/orders.phpView your orders (login required)/ordersdetail.phpView a single order's details (login required)/support.phpSubmit & check customer support tickets/setup_2fa.phpSet up TOTP two-factor authentication/verify_2fa.php2FA verification on login/dev.phpAdmin dashboard (admin role required)
 
-### Admin Dashboard (`/dev.php`)
+Admin Dashboard (/dev.php)
 
-Log in as `admin@example.com` / `Test1234` and you will be redirected to `dev.php`.
+Log in as admin@example.com / Test1234 and you will be redirected to dev.php.
 
 From the admin dashboard you can:
-- **Products** — Create, edit, and delete products
-- **Users** — Search, create, edit, and delete user accounts
-- **2FA Management** — Remove 2FA from any standard user account
-- **Orders** — View all orders and update order status
-- **Support Tickets** — View user support requests and reply to tickets
-- **Security Logs** — Review system security events and failed login attempts
 
----
 
-## Part 8 — Stripe Setup
+Products — Create, edit, and delete products
+Users — Search, create, edit, and delete user accounts
+2FA Management — Remove 2FA from any standard user account
+Orders — View all orders and update order status
+Support Tickets — View user support requests and reply to tickets
+Security Logs — Review system security events and failed login attempts
+
+
+
+Part 8 — Stripe Setup
 
 To enable real payments:
 
-1. Create a free account at [https://stripe.com](https://stripe.com)
-2. Go to **Developers → API Keys**
-3. Copy your **test** secret key (`sk_test_...`) and publishable key (`pk_test_...`)
-4. Add `STRIPE_WEBHOOK_SECRET` from **Developers → Webhooks → your endpoint → Signing secret**
-5. Paste all values into your `.env` file
 
-**Webhook endpoints:**
-- Local (XAMPP): `http://localhost/ICT2216_SSD/webhook.php`
-- Local (Docker): `http://localhost:8080/webhook.php`
-- Production: `http://3.19.71.233/webhook.php`
+Create a free account at https://stripe.com
+Go to Developers → API Keys
+Copy your test secret key (sk_test_...) and publishable key (pk_test_...)
+Add STRIPE_WEBHOOK_SECRET from Developers → Webhooks → your endpoint → Signing secret
+Paste all values into your .env file
 
-> In production, replace test keys with live keys (`sk_live_...` / `pk_live_...`) and ensure HTTPS is enabled.
 
----
+Webhook endpoints:
 
-## Part 9 — Folder Reference
 
-```
+Local (XAMPP): http://localhost/ICT2216_SSD/webhook.php
+Local (Docker): http://localhost:8080/webhook.php
+Production: http://3.19.71.233/webhook.php
+
+
+
+In production, replace test keys with live keys (sk_live_... / pk_live_...) and ensure HTTPS is enabled.
+
+
+
+
+Part 9 — Folder Reference
+
 ICT2216_SSD/
 ├── .github/
 │   └── workflows/
@@ -596,91 +546,244 @@ ICT2216_SSD/
 ├── .dockerignore                    # Excludes dev files from Docker build context
 ├── SECURITY.md                      # Vulnerability reporting policy & security controls
 └── README.md                        # This file
-```
 
-> **Note:** `forum.php` and `thread.php` are legacy URLs kept only as 301 redirects; `success_payment2.php` is a legacy alternative to `success_payment.php` — see `order_success.php` for the page that handles both Stripe and offline payment flows. `test_db.php` is a manual developer script, not part of the served application.
 
----
+Note: forum.php and thread.php are legacy URLs kept only as 301 redirects; success_payment2.php is a legacy alternative to success_payment.php — see order_success.php for the page that handles both Stripe and offline payment flows. test_db.php is a manual developer script, not part of the served application.
 
-## Part 10 — Troubleshooting
 
-### Local (XAMPP)
 
-**Blank page / JSON shown instead of the site**
-- Make sure Apache is running in XAMPP
-- Confirm the project is inside `htdocs/ICT2216_SSD/`
 
-**"Connection failed" on page load**
-- Check that MySQL is started in XAMPP
-- Verify your `.env` DB credentials match your XAMPP MySQL setup (default: user `root`, no password)
+Part 10 — Troubleshooting
 
-**Register says "An error occurred"**
-- Open browser DevTools → Network tab → check the response from `process_register.php`
-- Ensure `vendor/` exists (run `composer install`)
+Local (XAMPP)
 
-**Images not showing**
-- Confirm image files exist in the `images/` folder
-- Check `image_url` values in the `product` table via phpMyAdmin match actual filenames
+Blank page / JSON shown instead of the site
 
-**Stripe errors**
-- Double-check `STRIPE_SECRET_KEY` in `.env` starts with `sk_test_`
-- Stripe requires HTTPS in production; use test mode locally
 
-**"Call to undefined function" errors**
-- Run `composer install` to restore the `vendor/` directory
+Make sure Apache is running in XAMPP
+Confirm the project is inside htdocs/ICT2216_SSD/
 
-**2FA QR code not generating**
-- Ensure `spomky-labs/otphp` and `chillerlan/php-qrcode` are installed (run `composer install`)
 
----
+"Connection failed" on page load
 
-### Local (Docker Compose)
 
-**Port already in use**
-- Change `8080`/`8443` in `docker-compose.yml` to free ports, or stop any service using those ports
+Check that MySQL is started in XAMPP
+Verify your .env DB credentials match your XAMPP MySQL setup (default: user root, no password)
 
-**Database not initialising**
-- Run `docker compose down -v` to wipe the volume and restart fresh
-- Check `docker compose logs db` for MySQL errors
 
-**HTTPS warning in browser**
-- This is expected — the Docker image uses a self-signed certificate. Proceed through the browser warning.
+Register says "An error occurred"
 
----
 
-### CI/CD Pipeline
+Open browser DevTools → Network tab → check the response from process_register.php
+Ensure vendor/ exists (run composer install)
 
-**Job fails on `composer audit`**
-- A known CVE was found in a dependency. Check the job output, then update the affected package in `composer.json` and run `composer update`
 
-**Semgrep SAST fails**
-- Review the flagged code in the job output. If a finding is a false positive, add the file/pattern to `.semgrepignore`
+Images not showing
 
-**PHPUnit tests fail in Job 3**
-- Reproduce locally per [Part 4](#part-4--running-tests); check `server.log` (the PHP built-in server's output) in the job artifacts if integration tests can't reach the app
 
-**Docker job fails to push to GHCR**
-- Ensure the repository's **Actions** settings have `Read and write permissions` for the `GITHUB_TOKEN`
+Confirm image files exist in the images/ folder
+Check image_url values in the product table via phpMyAdmin match actual filenames
 
-**Deploy job SSH timeout**
-- Verify `EC2_HOST` and `EC2_USER` secrets are correct
-- Check the EC2 Security Group allows inbound SSH (port 22) from GitHub Actions IP ranges
 
-**Deploy job: `.env` not found on EC2**
-- Ensure the production `.env` file exists at the path specified by `EC2_DEPLOY_PATH`
+Stripe errors
 
----
 
-### EC2 Production
+Double-check STRIPE_SECRET_KEY in .env starts with sk_test_
+Stripe requires HTTPS in production; use test mode locally
 
-**Container not starting**
-- Run `docker ps -a` to see stopped containers and `docker logs prism-app` for errors
 
-**MySQL connection refused**
-- Verify the `.env` credentials match your database host and user
+"Call to undefined function" errors
 
-**Port 80/443 not reachable from browser**
-- Check your EC2 Security Group in the AWS Console — ensure inbound rules allow TCP 80 and 443 from `0.0.0.0/0`
 
-**SSH key permission error (`WARNING: UNPROTECTED PRIVATE KEY FILE`)**
-- Run: `chmod 400 ICT2216-AY2526-T3-student16.pem`
+Run composer install to restore the vendor/ directory
+
+
+2FA QR code not generating
+
+
+Ensure spomky-labs/otphp and chillerlan/php-qrcode are installed (run composer install)
+
+
+
+Local (Docker Compose)
+
+Port already in use
+
+
+Change 8080/8443 in docker-compose.yml to free ports, or stop any service using those ports
+
+
+Database not initialising
+
+
+Run docker compose down -v to wipe the volume and restart fresh
+Check docker compose logs db for MySQL errors
+
+
+HTTPS warning in browser
+
+
+This is expected — the Docker image uses a self-signed certificate. Proceed through the browser warning.
+
+
+
+CI/CD Pipeline
+
+Job fails on composer audit
+
+
+A known CVE was found in a dependency. Check the job output, then update the affected package in composer.json and run composer update
+
+
+Semgrep SAST fails
+
+
+Review the flagged code in the job output. If a finding is a false positive, add the file/pattern to .semgrepignore
+
+
+PHPUnit tests fail in Job 3
+
+
+Reproduce locally per Part 4; check server.log (the PHP built-in server's output) in the job artifacts if integration tests can't reach the app
+
+
+Docker job fails to push to GHCR
+
+
+Ensure the repository's Actions settings have Read and write permissions for the GITHUB_TOKEN
+
+
+Deploy job SSH timeout
+
+
+Verify EC2_HOST and EC2_USER secrets are correct
+Check the EC2 Security Group allows inbound SSH (port 22) from GitHub Actions IP ranges
+
+
+Deploy job: .env not found on EC2
+
+
+Ensure the production .env file exists at the path specified by EC2_DEPLOY_PATH
+
+
+
+EC2 Production
+
+Container not starting
+
+
+Run docker ps -a to see stopped containers and docker logs prism-app for errors
+
+
+MySQL connection refused
+
+
+Verify the .env credentials match your database host and user
+
+
+Port 80/443 not reachable from browser
+
+
+Check your EC2 Security Group in the AWS Console — ensure inbound rules allow TCP 80 and 443 from 0.0.0.0/0
+
+
+SSH key permission error (WARNING: UNPROTECTED PRIVATE KEY FILE)
+
+
+Run: chmod 400 ICT2216-AY2526-T3-student16.pem
+
+
+
+Part 11 — Environment Variables Reference
+
+Every configuration value PRISM reads at runtime flows through .env → vlucas/phpdotenv → config.php, which defines the PHP constants used throughout the codebase. This section documents every key, grouped by concern, along with the effect of leaving it blank or unset.
+
+11.1 Database Connection
+
+KeyConsumed ByRequired?Effect if missing/blankDB_HOSTdb.phpYesFalls back to localhost; connection fails if MySQL isn't thereDB_USERdb.phpYesFalls back to root; auth failure on any hardened MySQL installDB_PASSdb.phpNo (XAMPP default is blank)Empty string sent as password; production MySQL should reject thisDB_NAMEdb.phpYesFalls back to prism_db; app throws on missing tables if the DB doesn't existDB_PORTdb.phpNoFalls back to 3306 (MySQL default)
+
+db.php implements a MySQLi singleton — one shared connection object reused across a request rather than reopened per query. If any of the above four required values are wrong, every page that touches the database (which is nearly all of them) will throw at construction time, which is why DatabaseIntegrationTest.php and the CI Job 3 "verify PHP ↔ DB connection" step exist as an early-warning check before the rest of the suite runs.
+
+11.2 Stripe Payment Integration
+
+KeyConsumed ByRequired?Effect if missing/blankSTRIPE_SECRET_KEYpayment.php, webhook.php, success_payment.phpNoStripe API calls fail; payment.php should show a config error rather than a raw exceptionSTRIPE_PUBLIC_KEYpayment.php (frontend JS)NoStripe.js on the client has no publishable key to initialize with; card element won't renderSTRIPE_WEBHOOK_SECRETwebhook.phpNoSignature verification (Stripe\Webhook::constructEvent) cannot run; WebhookSafetyIntegrationTest.php covers the rejection path for a missing/invalid secret
+
+Test vs. live keys are distinguished purely by prefix (sk_test_/pk_test_ vs sk_live_/pk_live_) — there is no separate flag; whichever key is in .env determines which Stripe mode the app runs in. This is why the troubleshooting section calls out double-checking the prefix as the first debugging step for payment errors.
+
+11.3 SMTP / Email (OTP Delivery)
+
+KeyConsumed ByRequired?Effect if missing/blankSMTP_HOSTmailer.phpNoIf blank, PRISM does not attempt to send mail — it logs the OTP to the PHP/Apache error log instead (see Part 2.7)SMTP_USERmailer.phpNo (unless SMTP_HOST set)PHPMailer auth fails if host is set but user/pass aren'tSMTP_PASSmailer.phpNo (unless SMTP_HOST set)Same as above — most providers (Gmail included) require an app password, not the account passwordSMTP_PORTmailer.phpNoFalls back to 587 (STARTTLS)SMTP_FROMmailer.phpNoFalls back to a default noreply@prism.com sender address
+
+This fallback-to-log behavior is a deliberate developer-experience decision, not a bug: it means registration and password-reset flows are fully testable locally without ever configuring a real mail provider, at the cost of OTPs being visible in plaintext in the error log — which is fine for local dev and would be a real finding if it ever shipped to production.
+
+11.4 Precedence and Loading Order
+
+
+vlucas/phpdotenv reads .env from the project root (if present) and populates $_ENV / getenv().
+config.php reads from those and defines constants (e.g. DB_HOST, STRIPE_SECRET_KEY).
+If a key is absent from .env entirely, config.php's hardcoded local-dev fallback value is used instead.
+In Docker Compose, DB_* values are instead supplied directly as container environment variables in docker-compose.yml, which take precedence over anything in a mounted .env for those specific keys — Stripe/SMTP values still come through from the host .env file.
+In CI (Job 3), the pipeline writes its own throwaway .env from GitHub Secrets before running tests; this file never touches git and is discarded when the job container is torn down.
+
+
+11.5 Quick Checklist Before Reporting a Config Bug
+
+
+ .env exists (copy .env.example .env was run, not skipped)
+ No trailing whitespace or quotes around values in .env (phpdotenv treats KEY="value" and KEY=value differently in edge cases)
+ DB_* values match the actual running MySQL instance (XAMPP vs Docker vs RDS all differ)
+ Stripe key prefix matches the intended mode (sk_test_ for local/staging, sk_live_ only in production)
+ chmod 600 .env on any server (EC2) so the file isn't world-readable
+
+
+
+Part 12 — Security Controls Deep-Dive
+
+PRISM is a coursework project for a Secure Software Development module, so several of its architectural choices exist specifically to demonstrate and enforce a control, not just to make the app work. This section maps each control back to why it's there.
+
+12.1 Authentication & Session Management
+
+
+Session-based auth over JWT: session_manager.php centralizes session start, secure cookie flags, and role checks in one place, rather than each page rolling its own check. This makes it possible to audit "who can reach an admin page" by reading one file instead of grepping every controller.
+Account lockout: repeated failed logins trip a lockout mechanism (login_process.php, backed by the add_account_lockout.sql columns), tested directly by AccountLockoutIntegrationTest.php. This is a mitigation against online brute-force credential guessing.
+TOTP-based 2FA: setup_2fa.php and verify_2fa.php use spomky-labs/otphp for time-based one-time codes and chillerlan/php-qrcode to render the enrollment QR code, rather than SMS-based 2FA — TOTP avoids SIM-swap and SMS-interception classes of attack, at the cost of requiring the user to have an authenticator app.
+2FA backup codes: TwoFactorBackupCodeIntegrationTest.php covers the account-recovery path for a user who has lost their TOTP device, so 2FA doesn't become a permanent lockout mechanism.
+
+
+12.2 Input Handling & Injection Defenses
+
+
+CSRF protection: csrf_helper.php generates and validates per-session (or per-form) tokens; CsrfHelperTest.php is a pure unit test of the token logic, decoupled from any HTTP request so it can run without a live server.
+Input validation/sanitisation: validation_helper.php centralizes rules so the same validation logic is reused across registration, profile edits, reviews, and support tickets rather than duplicated ad hoc per form.
+Parameterized queries: the MySQLi singleton pattern in db.php is the single choke point for all DB access, which is also where prepared statements are enforced, closing off classic SQL injection via string concatenation.
+Error handling: error_helper.php maps caught Throwables to client-safe messages, so stack traces, file paths, and internal exception details are never leaked to the browser — a common information-disclosure mistake in student projects.
+
+
+12.3 Payment & Webhook Integrity
+
+
+Stripe signature verification: webhook.php validates every incoming webhook against STRIPE_WEBHOOK_SECRET before trusting the payload — InvalidWebhookIntegrationTest.php and WebhookSafetyIntegrationTest.php specifically assert that a forged or unsigned webhook is rejected, which matters because a webhook endpoint is a public URL that anyone can POST to.
+Server-side payment recording: db_insert.php's insertPayment() writes the authoritative payment record from the server side (webhook/success handler), not from a value the client submits — this prevents a user from spoofing "payment succeeded" from the browser.
+
+
+12.4 Access Control
+
+
+Role-based admin gating: dev.php is reachable only to accounts with the admin role, enforced through session_manager.php's role-check helpers; AdminAccessControlIntegrationTest.php specifically tests that a standard user hitting /dev.php is rejected rather than just hidden from navigation (a common "security through obscurity" mistake where the link is hidden but the endpoint is still open).
+Ownership checks on orders: orders.php / ordersdetail.php scope queries to the logged-in user's own orders, preventing one authenticated user from viewing another's order data by guessing an order ID (an IDOR — insecure direct object reference — class issue).
+
+
+12.5 Secrets & Supply Chain (CI/CD Layer)
+
+These controls run automatically in Job 2: Security Scan on every push/PR (see Part 1):
+
+
+Gitleaks — scans full git history (not just the current diff) for committed secrets, so a credential leaked in an old commit and later removed is still caught.
+composer audit — checks installed Composer packages against known CVE advisories; this is why a version bump sometimes shows up as a required fix rather than a style choice (see Troubleshooting: composer audit fails).
+Semgrep SAST — static analysis against PHP-specific and OWASP Top 10 rule sets, plus a secrets ruleset as a second line of defense alongside Gitleaks. False positives are suppressed narrowly via .semgrepignore rather than disabling the rule globally.
+OWASP Dependency-Check — produces a CVE report as a build artifact for manual review, distinct from composer audit in that it can catch vulnerabilities in transitive dependencies with a different (NVD-based) data source.
+
+
+12.6 Why This Matters for the Module
+
+Each of the above maps to a standard control category taught in secure software development coursework: authentication strength, session integrity, injection prevention, information disclosure, access control (including IDOR), secrets management, and software supply chain hygiene. Grading rubrics for this kind of project typically look for evidence that a control isn't just present but tested — which is why nearly every control above has a corresponding named test in tests/Integration/, rather than being an assertion made only in this document.
