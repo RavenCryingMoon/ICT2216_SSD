@@ -83,6 +83,8 @@ jobs:
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
+        with:
+          upload: false
 
       - name: Install Semgrep
         run: pip install semgrep --upgrade --quiet
