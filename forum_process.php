@@ -46,8 +46,17 @@ try {
 
     // ── GET: fetch replies ──────────────────────────────────────────────────
     if ($action === 'getreplies') {
-        $postId = intval($_GET['post_id'] ?? 0);
-        if ($postId <= 0) throw new Exception('Invalid post ID.');
+        // Accept only the public_id token
+        $publicId = strtolower(trim($_GET['public_id'] ?? ''));
+        if (!ctype_xdigit($publicId) || strlen($publicId) !== 32) throw new Exception('Invalid post.');
+
+        $postStmt = $db->prepare('SELECT post_id FROM forum_posts WHERE public_id = ?');
+        $postStmt->bind_param('s', $publicId);
+        $postStmt->execute();
+        $postRow = $postStmt->get_result()->fetch_assoc();
+        if (!$postRow) throw new Exception('Post not found.');
+        $postId = (int)$postRow['post_id'];
+
         $stmt = $db->prepare("
             SELECT fr.reply_id, fr.body, fr.created_at,
                    CONCAT(u.first_name,' ',u.last_name) AS author

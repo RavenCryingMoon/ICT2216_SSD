@@ -49,12 +49,8 @@ final class ForumReplyDeleteIntegrationTest extends AuthenticatedHttpIntegration
         $this->assertSame($replyBody, $replyData['reply']['body']);
 
         $conn = $this->db();
-        $stmt = $conn->prepare("SELECT post_id FROM forum_posts WHERE public_id = ?");
-        $stmt->bind_param('s', $publicId);
-        $stmt->execute();
-        $postId = (int) $stmt->get_result()->fetch_assoc()['post_id'];
 
-        $replies = $this->get('/forum_process.php?action=getreplies&post_id=' . $postId);
+        $replies = $this->get('/forum_process.php?action=getreplies&public_id=' . $publicId);
         $replyList = $this->json($replies);
 
         $this->assertTrue($replyList['success']);

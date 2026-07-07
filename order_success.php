@@ -14,6 +14,11 @@ $hasError = false;
 $errorMessage = "";
 
 try {
+    if (!isLoggedIn()) {
+        throw new Exception("You must be logged in to view this order.");
+    }
+    $currentUserId = getCurrentUserId();
+
     $session_id = $_GET['session_id'] ?? null;
     if (!$session_id) {
         throw new Exception("Session ID not provided.");
@@ -21,8 +26,10 @@ try {
 
     $db = Database::getInstance()->getConnection();
 
-    // Query works for both Stripe and offline session_ids
-    $query = "SELECT o.orderid, o.order_status, 
+    // Query works for both Stripe and offline session_ids.
+    // Scoped to the logged-in user so a guessed/leaked session_id can't be
+    // used to view another user's order.
+    $query = "SELECT o.orderid, o.order_num, o.order_status,
                     a.address, a.city, a.state, a.postal_code, a.country,
                     u.first_name,
                     p.payment_status, p.total_amount AS payment_total
@@ -30,10 +37,10 @@ try {
             JOIN payments p ON o.payment_id = p.payment_id
             JOIN users u ON o.user_id = u.user_id
             JOIN addresses a ON o.order_address_id = a.address_id
-            WHERE p.session_id = ?";
+            WHERE p.session_id = ? AND o.user_id = ?";
 
     $stmt = $db->prepare($query);
-    $stmt->bind_param("s", $session_id);
+    $stmt->bind_param("si", $session_id, $currentUserId);
     $stmt->execute();
     $result = $stmt->get_result();
     $order = $result->fetch_assoc();
@@ -85,7 +92,7 @@ try {
         <div class="container">
             <h1 class="success">&#127881; Order Successful!</h1>
             <p>Thank you, <strong><?php echo htmlspecialchars($order['first_name']); ?></strong>!</p>
-            <p>Your order <strong>#<?php echo $order['orderid']; ?></strong> has been placed successfully.</p>
+            <p>Your order <strong>#<?php echo htmlspecialchars($order['order_num']); ?></strong> has been placed successfully.</p>
 
             <div class="order-details">
                 <h2>Order Summary:</h2>
