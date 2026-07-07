@@ -41,7 +41,7 @@ if (!empty($cartItems)) {
             <?php else: ?>
             <?php foreach ($cartItems as $item): ?>
             <div class="cart-item" 
-                 data-product-id="<?php echo $item['product_id'] ?>"
+                 data-product-id="<?php echo htmlspecialchars((string)($item['product_id'] ?? 0), ENT_QUOTES, 'UTF-8'); ?>"
                  data-selected-colour="<?php echo htmlspecialchars($item['selected_colour'] ?? ''); ?>"
                  data-selected-capacity="<?php echo htmlspecialchars($item['selected_capacity'] ?? ''); ?>">
                 <img src="<?php echo htmlspecialchars($item['image_url']); ?>"
@@ -54,10 +54,10 @@ if (!empty($cartItems)) {
                     <p>Storage: <?php echo htmlspecialchars($item['selected_capacity'] ?? 'N/A'); ?></p>
                     <div class="quantity-controls">
                         <button class="quantity-btn decrease-btn"
-                            data-product-id="<?php echo $item['product_id'] ?>">−</button>
-                        <span><?php echo $item['quantity']; ?></span>
+                            data-product-id="<?php echo htmlspecialchars((string)($item['product_id'] ?? 0), ENT_QUOTES, 'UTF-8'); ?>">−</button>
+                        <span><?php echo htmlspecialchars((string)($item['quantity'] ?? 0), ENT_QUOTES, 'UTF-8'); ?></span>
                         <button class="quantity-btn increase-btn"
-                            data-product-id="<?php echo $item['product_id'] ?>">+</button>
+                            data-product-id="<?php echo htmlspecialchars((string)($item['product_id'] ?? 0), ENT_QUOTES, 'UTF-8'); ?>">+</button>
                         <button class="remove-item"
                             data-product-id="<?php echo $item['product_id'] ?? 0; ?>">Remove</button>
                     </div>
