@@ -38,6 +38,8 @@ push / PR to main
        ├─ Job 2: Security Scan ──────────────────────────── (all triggers)
        │    ├─ Gitleaks — secret/credential leak detection (full git history)
        │    ├─ composer audit — known CVE check on dependencies
+       │    ├─ ESLint — Performs JavaScript linting and static code quality analysis
+       │    ├─ CodeQL — Performs semantic static analysis of project JavaScript code
        │    ├─ Semgrep SAST — PHP, OWASP Top 10, and secrets rulesets
        │    └─ OWASP Dependency-Check — CVE report (uploaded as artifact)
        │
@@ -590,6 +592,9 @@ ICT2216_SSD/
 ├── composer.json / composer.lock    # PHP dependency manifest + lockfile
 ├── phpunit.xml                      # PHPUnit config (Unit + Integration suites)
 ├── .env.example                     # Environment variable template (committed)
+├── package.json                     # Node.js development dependencies (ESLint)
+├── package-lock.json                # Locked Node.js dependency versions
+├── eslint.config.js                 # ESLint configuration for JavaScript static analysis
 ├── .env                             # Local secrets (git-ignored, never committed)
 ├── .gitignore                       # Excludes vendor/, .env, IDE files
 ├── .semgrepignore                   # Excludes seed SQL files from SAST scans
