@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const maxMatches = 8; // Maximum suggestions to show
             
             // Create a regular expression for case-insensitive search
-            const regex = new RegExp(value.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
+            const regex = new RegExp(value.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i');
             
             for (let i = 0; i < arr.length; i++) {
                 // Check if the item starts with the same letters as the text field value

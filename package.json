@@ -1,0 +1,31 @@
+{
+  "name": "ict2216_ssd",
+  "version": "1.0.0",
+  "description": "PRISM is a secure mobile e-commerce web application built with PHP 8.2, MySQL 8, and vanilla JavaScript. It is an academic project for ICT2216 Secure Software Development.",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "echo \"No npm tests configured\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RavenCryingMoon/ICT2216_SSD.git"
+  },
+  "keywords": [
+    "php",
+    "security",
+    "eslint",
+    "ict2216"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/RavenCryingMoon/ICT2216_SSD/issues"
+  },
+  "homepage": "https://github.com/RavenCryingMoon/ICT2216_SSD#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.6.0",
+    "globals": "^17.7.0"
+  }
+}

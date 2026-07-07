@@ -29,10 +29,15 @@ jobs:
       - name: Check PHP syntax on all files
         run: find . -name "*.php" -not -path "./vendor/*" | xargs -I {} php -l {}
 
-  # ── Job 2: Security Scanning ─────────────────────────────────────────────
+    # ── Job 2: Security Scanning ─────────────────────────────────────────────
   security:
     name: Security Scan
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
 
     steps:
       - name: Checkout code (full history for secret scanning)
@@ -58,6 +63,27 @@ jobs:
       - name: Audit Composer dependencies for known CVEs
         run: composer audit
 
+      - name: Set up Node.js for ESLint
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run ESLint JavaScript scan
+        run: npm run lint
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
       - name: Install Semgrep
         run: pip install semgrep --upgrade --quiet
 
@@ -69,7 +95,8 @@ jobs:
             --config p/secrets \
             --error \
             --exclude vendor \
-             --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag \
+            --exclude node_modules \
+            --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag \
             .
 
       - name: Run OWASP Dependency Check
@@ -85,7 +112,6 @@ jobs:
         with:
           name: Dependency-Check-Report
           path: dependency-check-report
-
   # ── Job 3: Database Smoke Test & Automated Testing ────────────────────────────────────────────
   test:
     name: Database Test & Automated Testing
