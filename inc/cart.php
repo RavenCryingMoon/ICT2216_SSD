@@ -59,7 +59,7 @@ if (!empty($cartItems)) {
                         <button class="quantity-btn increase-btn"
                             data-product-id="<?php echo htmlspecialchars((string)($item['product_id'] ?? 0), ENT_QUOTES, 'UTF-8'); ?>">+</button>
                         <button class="remove-item"
-                            data-product-id="<?php echo $item['product_id'] ?? 0; ?>">Remove</button>
+                            data-product-id="<?php echo htmlspecialchars((string)($item['product_id'] ?? 0), ENT_QUOTES, 'UTF-8'); ?>">Remove</button>
                     </div>
                 </div>
             </div>

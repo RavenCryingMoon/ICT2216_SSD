@@ -97,11 +97,11 @@ try {
             <div class="order-details">
                 <h2>Order Summary:</h2>
                 <p><strong>Total Price:</strong> $<?php echo number_format($order['payment_total'], 2); ?></p>
-                <p><strong>Payment Status:</strong> <?php echo ucfirst($order['payment_status']); ?></p>
+                <p><strong>Payment Status:</strong> <?php echo htmlspecialchars(ucfirst($order['payment_status'])); ?></p>
                 <p><strong>Shipping Address:</strong><br>
                     <?php echo formatAddress($order['address'], $order['city'], $order['state'], $order['postal_code'], $order['country']); ?>
                 </p>
-                <p><strong>Status:</strong> <?php echo ucfirst($order['order_status']); ?></p>
+                <p><strong>Status:</strong> <?php echo htmlspecialchars(ucfirst($order['order_status'])); ?></p>
             </div>
 
             <nav role="navigation">
