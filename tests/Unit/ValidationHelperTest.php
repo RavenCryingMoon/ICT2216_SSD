@@ -49,4 +49,28 @@ final class ValidationHelperTest extends TestCase
         $this->expectException(Exception::class);
         validateRole('superadmin');
     }
+
+    //validate phone
+    public function testValidPhonePasses(): void
+    {
+        $this->assertSame('81234567', validatePhone('81234567'));
+    }
+
+    public function testInvalidPhoneThrowsException(): void
+    {
+        $this->expectException(Exception::class);
+        validatePhone('invalid-phone');
+    }
+
+    public function testValidIdPasses(): void
+    {
+        $this->assertSame(42, validateId('42'));
+    }
+
+    public function testInvalidIdThrowsException(): void
+    {
+        $this->expectException(Exception::class);
+        // IDs should be strictly positive integers; text should fail
+        validateId('drop table users');
+    }
 }
