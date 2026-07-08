@@ -335,5 +335,7 @@ jobs:
             -p 80:80 \
             -p 443:443 \
             --env-file ${{ secrets.EC2_DEPLOY_PATH }}/.env \
+            -v /etc/letsencrypt/live/prismssdp1g16.duckdns.org/fullchain.pem:/etc/ssl/certs/ssl-cert-snakeoil.pem:ro \
+            -v /etc/letsencrypt/live/prismssdp1g16.duckdns.org/privkey.pem:/etc/ssl/private/ssl-cert-snakeoil.key:ro \
             ${{ env.IMAGE }}:${{ github.sha }}
           ENDSSH
